@@ -44,17 +44,25 @@ An untrusted working directory can show a trust prompt before the first task. Te
 Pass the brief pointer and a unique token in the initial launch arguments. Then run the bundled verifier before sending more input:
 
 ```bash
+SESSION=fleet-<epic>
 NAME=<chunk-id>
 WORKTREE=<worktree>
-TAB=<fleet-tab-id>
+ANCHOR_PANE=<pane-id-in-the-fleet-tab>
 REPORT_NAME=<machine-slug>/<chunk-id>
 
 bash "$FLEET_SHIP_DIR/scripts/verify-codex-launch.sh" \
-  "$NAME" "$WORKTREE" "$TAB" "$REPORT_NAME" <fleet-id> \
+  --session "$SESSION" \
+  "$NAME" "$WORKTREE" "$ANCHOR_PANE" "$REPORT_NAME" <fleet-id> \
   <arguments from the selected routing lane>
 ```
 
-The verifier checks trusted paths, handles the startup prompt when present, and requires substantive activity after the initial prompt. `BOOT_READY` permits later input. `BOOT_HUNG` requires inspection and fallback. It does not authorize automatic termination.
+The session and anchor pane are required. The verifier never selects the default session.
+
+Use `herdr --session "$SESSION" tab list` or `tab get` to confirm the target fleet tab. Select one pane in that tab as `ANCHOR_PANE`.
+
+The verifier splits a pane below the anchor. It starts Codex in the new pane with the selected routing arguments.
+
+The verifier checks trusted paths, handles the startup prompt when present, and requires substantive activity after the initial prompt. `BOOT_READY` permits later input. `BOOT_HUNG` requires inspection and fallback. It leaves the pane open for inspection.
 
 For a remote pane, run the verifier on the pane server. Quote each dynamic argument before it enters the remote command.
 
