@@ -62,7 +62,11 @@ Use `herdr --session "$SESSION" tab list` or `tab get` to confirm the target fle
 
 The verifier splits a pane below the anchor. It starts Codex in the new pane with the selected routing arguments.
 
-The verifier checks trusted paths, handles the startup prompt when present, and requires substantive activity after the initial prompt. `BOOT_READY` permits later input. `BOOT_HUNG` requires inspection and fallback. It leaves the pane open for inspection.
+The verifier parses the Codex TOML configuration to detect trusted path ancestors. A configuration miss does not prove that a prompt exists.
+
+The verifier sends `Enter` only after the visible pane contains the complete Codex trust prompt. An ordinary prompt receives no input.
+
+The verifier requires substantive activity after the initial prompt. `BOOT_READY` permits later input. `BOOT_HUNG` requires inspection and fallback. It leaves the pane open for inspection.
 
 For a remote pane, run the verifier on the pane server. Quote each dynamic argument before it enters the remote command.
 

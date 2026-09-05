@@ -73,23 +73,31 @@ class LaunchRun:
     fleetboard_calls: list[str]
 
 
-def launch_with_fake_herdr(*, trusted: bool, scenario: str = "ready") -> LaunchRun:
+def launch_with_fake_herdr(*, trust_config: str, scenario: str = "ready") -> LaunchRun:
     with tempfile.TemporaryDirectory() as temporary_directory:
         temporary_path = Path(temporary_directory)
         argument_log = temporary_path / "herdr-arguments.jsonl"
         turn_brief = temporary_path / "turn-brief"
         fleetboard_log = temporary_path / "fleetboard-arguments"
         closed_log = temporary_path / "closed-panes"
+        trust_accepted = temporary_path / "trust-accepted"
         date_state = temporary_path / "date-state"
         worktree = temporary_path / "worktree"
         worktree.mkdir()
         codex_home = temporary_path / "codex-home"
         codex_home.mkdir()
-        if trusted:
+        if trust_config == "trusted-literal":
             (codex_home / "config.toml").write_text(
-                f'[projects."{worktree}"]\ntrust_level = "trusted"\n',
+                f"[projects.'{temporary_path}']\ntrust_level = \"trusted\"\n",
                 encoding="utf-8",
             )
+        elif trust_config == "untrusted":
+            (codex_home / "config.toml").write_text(
+                "[projects.'/another/project']\ntrust_level = \"trusted\"\n",
+                encoding="utf-8",
+            )
+        else:
+            raise ValueError(f"unknown trust config: {trust_config}")
 
         fake_bin = temporary_path / "bin"
         fake_bin.mkdir()
@@ -115,13 +123,23 @@ case "${1:-} ${2:-}" in
     ;;
   "agent read")
     token=$(cat "$HERDR_TURN_BRIEF")
-    if [[ $HERDR_SCENARIO == "timeout" ]]; then
+    if [[ $HERDR_SCENARIO == trust-prompt* && ! -f $HERDR_TRUST_ACCEPTED ]]; then
+      printf 'Do you trust the contents of this directory?\n'
+      if [[ $HERDR_SCENARIO == "trust-prompt-wrapped" ]]; then
+        printf 'Working with untrusted contents comes with higher risk of\n'
+        printf '  prompt injection.\n'
+      else
+        printf 'Working with untrusted contents comes with higher risk of prompt injection.\n'
+      fi
+      printf '› 1. Yes, continue\n  2. No, exit\n'
+    elif [[ $HERDR_SCENARIO == "timeout" ]]; then
       printf '› %s\n• 1s elapsed • esc to interrupt\n' "$token"
     else
       printf '› %s\n• I am executing the brief.\n' "$token"
     fi
     ;;
   "agent send-keys")
+    touch "$HERDR_TRUST_ACCEPTED"
     ;;
   "agent close"|"pane close")
     printf '%s\n' "$*" >> "$HERDR_CLOSED_LOG"
@@ -166,6 +184,7 @@ printf '%s\n' "$((count + 1))" > "$HERDR_DATE_STATE"
             "HERDR_ARGUMENT_LOG": str(argument_log),
             "HERDR_TURN_BRIEF": str(turn_brief),
             "HERDR_CLOSED_LOG": str(closed_log),
+            "HERDR_TRUST_ACCEPTED": str(trust_accepted),
             "HERDR_DATE_STATE": str(date_state),
             "HERDR_SCENARIO": scenario,
             "FLEETBOARD_ARGUMENT_LOG": str(fleetboard_log),
@@ -217,7 +236,7 @@ def main() -> None:
     assert missing_session.returncode == 2
     assert "--session <session>" in missing_session.stderr
 
-    trusted_launch = launch_with_fake_herdr(trusted=True)
+    trusted_launch = launch_with_fake_herdr(trust_config="trusted-literal")
     assert trusted_launch.process.returncode == 0, trusted_launch.process.stderr
     assert "BOOT_READY:machine/chunk-71 status=working trusted=1" in trusted_launch.process.stdout
     assert all(call[:2] == ["--session", "fleet-session-71"] for call in trusted_launch.herdr_calls)
@@ -256,11 +275,37 @@ def main() -> None:
     assert start_call[-1].startswith("Read BRIEF.md and execute it fully [fleet-turn:chunk-71:")
     assert not any(call[2:4] == ["agent", "send-keys"] for call in trusted_launch.herdr_calls)
 
-    untrusted_launch = launch_with_fake_herdr(trusted=False)
-    assert untrusted_launch.process.returncode == 0, untrusted_launch.process.stderr
-    assert ["--session", "fleet-session-71", "agent", "send-keys", "pane-71", "Enter"] in untrusted_launch.herdr_calls
+    ordinary_launch = launch_with_fake_herdr(trust_config="untrusted")
+    assert ordinary_launch.process.returncode == 0, ordinary_launch.process.stderr
+    assert not any(call[2:4] == ["agent", "send-keys"] for call in ordinary_launch.herdr_calls)
 
-    timeout_launch = launch_with_fake_herdr(trusted=True, scenario="timeout")
+    trust_prompt_launch = launch_with_fake_herdr(trust_config="untrusted", scenario="trust-prompt")
+    assert trust_prompt_launch.process.returncode == 0, trust_prompt_launch.process.stderr
+    trust_keys = [
+        call
+        for call in trust_prompt_launch.herdr_calls
+        if call[2:4] == ["agent", "send-keys"]
+    ]
+    assert trust_keys == [["--session", "fleet-session-71", "agent", "send-keys", "pane-71", "Enter"]]
+    visible_read = ["--session", "fleet-session-71", "agent", "read", "pane-71", "--source", "visible"]
+    assert any(call[:7] == visible_read for call in trust_prompt_launch.herdr_calls)
+    visible_index = next(i for i, call in enumerate(trust_prompt_launch.herdr_calls) if call[:7] == visible_read)
+    key_index = trust_prompt_launch.herdr_calls.index(trust_keys[0])
+    assert visible_index < key_index
+
+    wrapped_prompt_launch = launch_with_fake_herdr(
+        trust_config="untrusted",
+        scenario="trust-prompt-wrapped",
+    )
+    assert wrapped_prompt_launch.process.returncode == 0, wrapped_prompt_launch.process.stderr
+    wrapped_keys = [
+        call
+        for call in wrapped_prompt_launch.herdr_calls
+        if call[2:4] == ["agent", "send-keys"]
+    ]
+    assert wrapped_keys == [["--session", "fleet-session-71", "agent", "send-keys", "pane-71", "Enter"]]
+
+    timeout_launch = launch_with_fake_herdr(trust_config="trusted-literal", scenario="timeout")
     assert timeout_launch.process.returncode == 1
     assert "BOOT_HUNG:machine/chunk-71" in timeout_launch.process.stdout
     assert not any(call[2:4] in (["agent", "close"], ["pane", "close"]) for call in timeout_launch.herdr_calls)
