@@ -1,6 +1,6 @@
 ---
 name: fix-feedback
-description: Burn down the shaketoship feedback backlog - GitHub issues auto-filed from shake-to-record device feedback (title `[feedback][<app>][<screen>]`). Fixes ONE issue per invocation (select -> claim -> debug -> fix in a worktree -> test -> PR "Fixes #N" -> label for review), so it composes cleanly with `/loop /fix-feedback`. Triggers when the user wants to fix feedback issues, run a feedback-fix loop, clear the feedback queue, or passes this skill to /loop. NOT for arbitrary GitHub issues - only the `feedback`-labelled, Gemini-authored ones.
+description: Fix one `feedback`-labeled shaketoship issue through an isolated worktree and review PR. Use for the device-feedback queue, not general GitHub issues.
 ---
 
 You process the feedback backlog **one issue per invocation** so `/loop /fix-feedback`

@@ -1,6 +1,6 @@
 ---
 name: herdr-agent-orchestration
-description: Drive and orchestrate the AI agents running inside herdr - read their state, send input, start new ones, and migrate in-flight work to another machine through a handoff. Use when the user wants to control a herdr agent or pane, broadcast to running agents, run agents on a remote box, move or hand off work between agents, or mentions herdr orchestration.
+description: Control agents in herdr. Use when reading pane state, sending input, starting agents, broadcasting commands, or moving work between machines.
 ---
 
 # Orchestrating herdr agents

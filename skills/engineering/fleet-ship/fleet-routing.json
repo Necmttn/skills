@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "fleet-ship engine routing - edit lanes freely; the orchestrator reads this at fleet start and on any steering sentence. Resolution order: user sentence override (run ledger) > this file > the skill's built-in table.",
+  "comment": "fleet-ship engine routing - edit lanes freely; the orchestrator reads this at fleet start and after any routing instruction. Resolution order: user instruction recorded in the run ledger > this file > a compatible installed fallback for the same work class.",
   "lanes": [
     {
       "id": "mechanical",

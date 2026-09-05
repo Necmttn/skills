@@ -1,6 +1,6 @@
 ---
 name: wiki
-description: Recall from the personal LLM wiki at ~/wiki. Use when the user asks what the wiki says, wants prior thinking/intuition on a concept, or when grounding a design or decision in previously synthesized knowledge. Read-only - never writes to the wiki.
+description: Recall prior thinking from the personal wiki at `~/wiki`. Use when a question should be grounded in that wiki. Read-only.
 ---
 
 # Wiki recall

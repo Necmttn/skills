@@ -1,6 +1,6 @@
 ---
 name: wrap-up
-description: Close down a work session or agent pane cleanly - review the work against every dimension (complete, edge cases, correct, consistent, production ready, goals met), land or file everything of value (follow-up tickets for loose ends, concerns, debt), add human-verification items to a `uat`-labeled checklist issue (builds to verify, flows to smoke), then do safe-only housekeeping (pushed worktrees, own background processes, created sims) and report what was closed, filed, and kept. Use when a session's work is done and the user says "wrap up", "close this down", "can we close this", "clean up and land it", when a fleet run or chunk finishes, or before ending a long session that minted resources.
+description: Close a completed work session by reviewing results, filing follow-up work, recording UAT checks, and removing owned resources. Use when asked to wrap up or after a long build run.
 ---
 
 # Wrap-up - land it, file it, or surface it; nothing of value dies silently

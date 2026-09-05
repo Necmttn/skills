@@ -1,6 +1,6 @@
 ---
 name: motion-principles
-description: Apply the twelve classic animation principles (squash and stretch, anticipation, staging, pose to pose, follow through, slow in slow out, arcs, secondary action, timing, exaggeration, solid drawing, appeal) as a vocabulary and rule set for UI motion. Use when designing, implementing, or critiquing any interface animation - transitions, springs, easing curves, staggered lists, loaders, error shakes, morphing icons, sheet/panel choreography, widget or Live Activity motion - or when the user asks "why does this animation feel off", wants motion added to a screen, or wants an animation review.
+description: Apply classic animation principles to interface motion. Use when designing, implementing, or critiquing transitions, springs, loaders, gestures, or other UI animation.
 ---
 
 # Motion Principles

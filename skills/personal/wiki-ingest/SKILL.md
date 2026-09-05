@@ -1,6 +1,6 @@
 ---
 name: wiki-ingest
-description: Curate a source into the personal LLM wiki at ~/wiki following its SCHEMA.md - a file, URL, research output, ax session, or a pending ~/wiki/inbox/ brief. Use when the user says "add this to the wiki", "ingest this", "promote the inbox", or after research worth keeping long-term.
+description: Curate a source or inbox brief into the personal wiki at `~/wiki`. Use when the user asks to ingest material or promote the inbox.
 ---
 
 # Wiki ingest

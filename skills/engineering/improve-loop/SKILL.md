@@ -1,12 +1,12 @@
 ---
 name: improve-loop
-description: Burn surplus tokens into the backlog - a self-pacing loop that picks real tickets (follow-up issues, /improve plans, board cards), routes each to the cheapest engine that can ship it (codex/grok mechanical, fable/opus judgment), gates, and PRs until the budget or the backlog runs dry. Use when the user says "improve loop", "burn down the backlog", "I have extra tokens", "overnight improve", "+500k on the backlog", or "ship the follow-ups". Solo-session sibling of fleet-ship - no herdr panes; escalate to fleet-ship when many independent tickets are unblocked.
+description: Ship backlog items sequentially within one session until the stated budget or backlog ends. Use for an improve loop without herdr panes.
 ---
 
 # Improve Loop - surplus tokens → merged PRs
 
-One orchestrator (you, fable/opus), no panes. Each iteration ships ONE ticket end-to-end,
-then re-checks budget and picks the next. The plan is the product; the executor is cheap.
+One orchestrator, no herdr panes. Each iteration ships one ticket end-to-end,
+then re-checks the budget and picks the next.
 
 ## Sources (in order - first non-empty wins; user can name one)
 
@@ -31,23 +31,19 @@ and let the fleet's queue land it. Never race a fleet to main.
 
 ## Per-ticket loop
 
-1. **Scope** (you): read the ticket + cited code. Write a self-contained brief the weakest
-   plausible executor can follow - exact files, current-state excerpt, repo conventions with an
+1. **Scope** (you): read the ticket + cited code. Write a self-contained brief with
+   exact files, current-state excerpts, repo conventions with an
    exemplar, machine-checkable done criteria, escape hatch ("if X, STOP and report"). The
    `improve` skill's plan template is the standard. One sentence scope pin: deliver what the
    ticket asks, nothing wider.
 2. **Worktree:** `git worktree add .claude/worktrees/<ticket> -b fix/<ticket> origin/main` +
    the repo's install (fresh worktrees don't share node_modules).
-3. **Route** (fleet-ship's lane table, solo form):
-   - mechanical / clear-spec → `codex exec` in the worktree via Bash (self-contained prompt,
-     name the test framework: "vitest, import from 'vitest', never bun:test"), or a
-     `model:'sonnet', effort:'low'` Agent when codex is dry. Strictly ONE ticket in flight -
-     this loop is serial; wanting parallel lanes IS the fleet-ship escalation signal below.
-   - judgment / user-facing (taste ≥ 7) / reactor-subtle → do it yourself or `model:'opus'`.
-   - NEVER stack "double-check your work" on a frontier executor; concrete gates only.
-4. **Gate** (you, never delegated): review the diff - cross-engine when codex/grok built it
-   (fable reviews codex work; grok never reviews). Reviewer instruction: report EVERYTHING,
-   you triage severity after. Then the repo's real gates from the worktree: typecheck 0,
+3. **Route** with the enabled lanes in `~/.ax/fleet-routing.json`, plus any user override
+   recorded for this run. Match the ticket to a work class, verify the selected engine is
+   available, and run it in the worktree with a self-contained prompt. Keep one ticket in
+   flight because this loop is serial. Parallel work belongs in `fleet-ship`.
+4. **Gate** (you, never delegated): use a review engine different from the executor.
+   Ask the reviewer to report every concrete finding, then triage severity. Run the repo's real gates from the worktree: typecheck 0,
    `bun run test:vitest` green, new tests actually load and run (a wrong-framework test file
    passes typecheck and runs 0 tests).
 5. **Ship:** conventional commit → push branch → `gh pr create` "Fixes #<ticket>" (capture the

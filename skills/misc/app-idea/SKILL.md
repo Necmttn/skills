@@ -1,6 +1,6 @@
 ---
 name: app-idea
-description: Run a new or existing consumer/AI app idea through the golden-track playbook (~/wiki/playbook/apps.md) from intake to verdict, write a verdict card, stop for the owner, and ratchet owner overrides back into the doctrine. Use when the user shares an app idea, asks "should I build X", "audit <app>", "re-score <app>", or pastes an idea in a product context. Never builds; never promotes a rule on its own.
+description: Evaluate one consumer or AI app idea with the local playbook and produce a verdict card. Use for build, audit, or rescore decisions; this skill does not build the app.
 user-invocable: true
 ---
 

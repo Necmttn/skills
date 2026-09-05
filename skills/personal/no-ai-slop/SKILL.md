@@ -1,6 +1,6 @@
 ---
 name: no-ai-slop
-description: Strip AI-slop patterns from a draft while preserving the writer's voice, or detect slop without rewriting. Use as the mandatory final pass on any copy before shipping, when the user wants a draft clearer/less AI-sounding, or when asked "is this AI slop?", "audit this writing", "does this read as AI".
+description: Edit a provided draft to remove common AI writing patterns while preserving voice, or audit those patterns without rewriting. Use only when the user requests this edit or audit.
 ---
 
 # No AI slop
@@ -24,8 +24,7 @@ guess, named patterns are evidence the user can check. Offer to edit after.
 ## Before editing
 
 - No draft provided: ask for it.
-- Audience or format unclear: ask one question - who is this for, where does it publish?
-- Goal unclear: ask what the reader should think, feel, or do after reading.
+- Ask about audience, format, or goal only when the missing answer changes the edit.
 
 ## Editing principles
 
@@ -137,8 +136,8 @@ stray `:::`, stray `+1`, curly quotes where straight quotes belong (especially i
 2. Name the core point and 3-5 voice signals to preserve (vocabulary, cadence, bluntness,
    humor, uncertainty, digressions). Keep this note internal. Can't find the core point: ask.
 3. Detect request: return the findings report from Two jobs and stop.
-4. Edit request: make the minimum effective changes, then Read
-   `~/.claude/skills/no-ai-slop/eval.md` and check the result against every item yourself.
+4. Edit request: make the minimum effective changes, then read [eval.md](eval.md)
+   and check the result against every item yourself.
    No separate evaluator agent needed. If the file is unreadable, self-check against the
    Editing principles and Patterns to cut sections above and say the eval file was missing.
 5. Any check fails: fix and re-run the checks.
@@ -147,6 +146,5 @@ stray `:::`, stray `+1`, curly quotes where straight quotes belong (especially i
 ## Local taste bank
 
 `~/.claude/agents/copy-wiki-examples.md` holds curated tells T1-T21 as BAD to GOOD pairs plus
-user-contributed examples. User examples outrank everything here, they are this user's real
-calls. When the user labels copy good or bad, append it there in the same BAD / GOOD / Why
-shape with the date.
+user-contributed examples. When the file exists, use its examples as the user's local taste.
+Update that file only when the user asks to save an example.

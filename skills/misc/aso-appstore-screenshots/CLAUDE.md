@@ -8,9 +8,10 @@ A Claude Code skill (`aso-appstore-screenshots`) that guides users through creat
 
 ## Architecture
 
-Four files + one asset make up the skill:
+The skill uses a short router, four phase references, three scripts, and one frame asset:
 
-- **SKILL.md** — The skill prompt. Defines a multi-phase workflow: Benefit Discovery → Screenshot Pairing → Generation. Uses Claude Code's memory system to persist state across conversations so users can resume mid-workflow. Generation first creates a deterministic scaffold via compose.py, then sends it to Nano Banana Pro for AI enhancement.
+- **SKILL.md** — The shared workflow and phase router. Project state lives in `screenshots/aso-state.md`.
+- **references/** — Discovery, pairing, design, and generation instructions loaded only for the active phase.
 - **compose.py** — A standalone Python compositing script (Pillow-based) that deterministically renders App Store screenshots. Takes a background hex colour, action verb, benefit descriptor, and simulator screenshot path, then produces a pixel-perfect 1290×2796 PNG with headline text, device frame template, and the screenshot composited inside. The verb text auto-sizes to fit the canvas width.
 - **generate_frame.py** — Generates the device frame template PNG (`assets/device_frame.png`). Run once to create or update the template. The template is a 1290×2796 RGBA PNG with a black iPhone body, transparent screen cutout, Dynamic Island, and side buttons.
 - **showcase.py** — Generates a showcase image showing up to 3 final screenshots side-by-side with an optional GitHub link at the bottom. Used as the final step after all screenshots are approved.
@@ -20,7 +21,7 @@ Four files + one asset make up the skill:
 
 ```bash
 # Requires: pip install Pillow
-# Requires: SF Pro Display Black font at /Library/Fonts/SF-Pro-Display-Black.otf
+# Uses SF Pro when available. Set ASO_SCREENSHOT_FONT to another heavy font when needed.
 
 python3 compose.py \
   --bg "#E31837" \
@@ -33,10 +34,10 @@ python3 compose.py \
 
 ## Key Design Decisions
 
-- **Two-stage generation**: compose.py creates a deterministic scaffold first (text + frame + screenshot), then Nano Banana Pro enhances it. This avoids the inconsistencies of generating from scratch.
+- **Two-stage generation**: compose.py creates a deterministic scaffold before the available image editing tool adds polish.
 - **compose.py outputs exact App Store Connect dimensions** (1290×2796 for iPhone 6.7") — no post-processing crop needed.
 - **Device frame is a template image** (`assets/device_frame.png`) — not drawn at compose time. Regenerate with `python3 generate_frame.py` if the frame design needs updating.
 - **Verb text auto-sizes** — shrinks from 172px down to 100px to fit multi-word verbs (e.g. "TURN YOURSELF") within the canvas width.
-- **SKILL.md always generates 3 versions in parallel** for each benefit so the user can pick the best one.
-- **The crop/resize step in SKILL.md is mandatory** after every `generate_image` or `edit_image` call — raw Nano Banana output is never the correct dimensions for App Store Connect.
-- **Memory is central to the workflow** — benefits, screenshot assessments, pairings, brand colour, and generation state are all persisted so users can resume across conversations.
+- **Generation creates 3 versions in parallel** for each benefit when the tool supports parallel calls.
+- **Crop and resize is mandatory** after each image edit when its output size differs from the target.
+- **Project state supports resume** across agents and conversations.

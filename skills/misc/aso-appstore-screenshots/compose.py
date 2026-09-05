@@ -10,6 +10,7 @@ matching the proportions seen in professional App Store screenshots.
 
 import argparse
 import os
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageChops
 
 # ── Canvas ──────────────────────────────────────────────────────────
@@ -35,8 +36,22 @@ DESC_LINE_GAP = 24
 MAX_TEXT_W = int(CANVAS_W * 0.92)
 MAX_VERB_W = int(CANVAS_W * 0.92)
 
-FONT_PATH = "/Library/Fonts/SF-Pro-Display-Black.otf"
+FONT_CANDIDATES = (
+    os.environ.get("ASO_SCREENSHOT_FONT"),
+    "/Library/Fonts/SF-Pro-Display-Black.otf",
+    "/System/Library/Fonts/SFNS.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+)
+FONT_PATH = next((path for path in FONT_CANDIDATES if path and Path(path).is_file()), None)
 FRAME_PATH = os.path.join(os.path.dirname(__file__), "assets", "device_frame.png")
+
+
+def load_font(size):
+    if FONT_PATH is None:
+        raise OSError(
+            "No screenshot font found. Set ASO_SCREENSHOT_FONT to a heavy TrueType or OpenType font."
+        )
+    return ImageFont.truetype(FONT_PATH, size)
 
 
 def hex_to_rgb(h):
@@ -64,11 +79,11 @@ def fit_font(text, max_w, size_max, size_min):
     """Return the largest font size where text fits within max_w."""
     dummy = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     for size in range(size_max, size_min - 1, -4):
-        font = ImageFont.truetype(FONT_PATH, size)
+        font = load_font(size)
         bbox = dummy.textbbox((0, 0), text, font=font)
         if (bbox[2] - bbox[0]) <= max_w:
             return font
-    return ImageFont.truetype(FONT_PATH, size_min)
+    return load_font(size_min)
 
 
 def draw_centered(draw, y, text, font, max_w=None):
@@ -92,7 +107,7 @@ def compose(bg_hex, verb, desc, screenshot_path, output_path):
 
     # ── 2. Measure text, then center between top of canvas & device ─
     verb_font = fit_font(verb.upper(), MAX_VERB_W, VERB_SIZE_MAX, VERB_SIZE_MIN)
-    desc_font = ImageFont.truetype(FONT_PATH, DESC_SIZE)
+    desc_font = load_font(DESC_SIZE)
 
     # Measure total text block height (dry run at y=0)
     dummy = ImageDraw.Draw(Image.new("RGBA", (1, 1)))

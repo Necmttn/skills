@@ -1,0 +1,71 @@
+# Engine lanes and pane launch
+
+## Machine names and shared identity
+
+Keep three identifiers distinct:
+
+- `NAME=<chunk-id>` is the bare, server-local herdr agent name.
+- `REPORT_NAME=<machine-slug>/<chunk-id>` identifies the chunk on shared records.
+- `FLEET_TAB_LABEL=fleet:<epic>` on the primary machine and `fleet:<epic>@<slug>` elsewhere.
+
+Use the bare name only on the server that owns the agent. Use the report name in ledgers, cards, maps, events, attention items, archives, handoffs, and user reports.
+
+Drive a remote server by running the complete command there:
+
+```bash
+ssh "$HOST" 'herdr --session fleet-<epic> agent read <chunk-id>'
+```
+
+Keep the host explicit on each remote call. The `herdr --remote` option opens the interactive interface. It does not drive remote commands.
+
+## Select a lane
+
+Read [fleet-routing.json](../fleet-routing.json) at run start and after any routing instruction. Its enabled lane records supply the work match, engine, and launch arguments.
+
+Before assignment, verify the engine and arguments on the target machine. Record an unavailable lane and select another enabled lane for the same work class. Preserve explicit user overrides in the run ledger.
+
+The routing file owns model aliases and effort settings. This reference does not copy them.
+
+## Locate bundled scripts
+
+Set `FLEET_SHIP_DIR` to the directory containing the fleet skill:
+
+```bash
+export FLEET_SHIP_DIR="$PWD/skills/engineering/fleet-ship"
+test -f "$FLEET_SHIP_DIR/scripts/verify-codex-launch.sh" || exit 2
+```
+
+Use the installed skill directory when the source checkout is unavailable.
+
+## Codex pane launch
+
+An untrusted working directory can show a trust prompt before the first task. Text sent during that prompt can terminate or corrupt the turn.
+
+Pass the brief pointer and a unique token in the initial launch arguments. Then run the bundled verifier before sending more input:
+
+```bash
+NAME=<chunk-id>
+WORKTREE=<worktree>
+TAB=<fleet-tab-id>
+REPORT_NAME=<machine-slug>/<chunk-id>
+
+bash "$FLEET_SHIP_DIR/scripts/verify-codex-launch.sh" \
+  "$NAME" "$WORKTREE" "$TAB" "$REPORT_NAME" <fleet-id> \
+  <arguments from the selected routing lane>
+```
+
+The verifier checks trusted paths, handles the startup prompt when present, and requires substantive activity after the initial prompt. `BOOT_READY` permits later input. `BOOT_HUNG` requires inspection and fallback. It does not authorize automatic termination.
+
+For a remote pane, run the verifier on the pane server. Quote each dynamic argument before it enters the remote command.
+
+Use headless execution when later steering is unnecessary. A headless process can finish with uncommitted changes, so the normal completion gate still checks commits or a dirty worktree.
+
+## Launch completion
+
+Finish the launch phase only when:
+
+- the pane belongs to the intended fleet session, workspace, and tab;
+- the selected engine uses the recorded routing arguments;
+- the initial brief is complete;
+- the agent reports active work or a valid terminal result;
+- the waiter and monitor can address the agent by its local name.

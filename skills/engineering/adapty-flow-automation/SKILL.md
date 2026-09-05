@@ -1,6 +1,6 @@
 ---
 name: adapty-flow-automation
-description: Automate Adapty Flows (v4 Beta) and paywall/placement config that the official CLI and public API can't reach - flow authoring, publishing, flow-type placements - by driving Adapty's internal dashboard "portal" API with a headless-capable bearer token. Use when the user wants to script Adapty flow create/edit/publish, wire flow placements, treat a flow as versioned code, verify a flow actually went live, or asks why an Adapty v4 flow renders the native fallback instead of the remote flow.
+description: Automate Adapty v4 flow authoring, publishing, placement wiring, and live verification through its portal API. Use when official Adapty tools cannot manage a flow.
 ---
 
 # Automating Adapty Flows

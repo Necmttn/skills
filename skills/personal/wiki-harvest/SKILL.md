@@ -1,6 +1,6 @@
 ---
 name: wiki-harvest
-description: Propose-only sweep of recent coding sessions (via the ax CLI) for recurring concepts that are missing from, or should update, the personal LLM wiki at ~/wiki. Writes candidate briefs to ~/wiki/inbox/ only - never wiki pages. Use on schedule or when the user asks "harvest the wiki" or "what concepts am I repeating".
+description: Find recurring concepts in recent coding sessions and propose wiki briefs. Use for a wiki harvest; writes only to `~/wiki/inbox/`.
 ---
 
 # Wiki harvest
