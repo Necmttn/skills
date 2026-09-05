@@ -35,6 +35,7 @@ NORMALIZER=$SCRIPT_DIR/monitor-tail.py
 INITIAL_DELAY_SECONDS=${CODEX_BOOT_INITIAL_DELAY_SECONDS:-10}
 DEADLINE_SECONDS=${CODEX_BOOT_DEADLINE_SECONDS:-90}
 POLL_SECONDS=${CODEX_BOOT_POLL_SECONDS:-5}
+TRUST_TAIL_LINES=${CODEX_BOOT_TRUST_TAIL_LINES:-80}
 # Was 40. A pane that boots and starts working immediately scrolls the turn token
 # out of a short tail well inside the deadline -> false BOOT_HUNG + a false bell
 # on a healthy pane (live 2026-07-21). Read enough scrollback to still see it.
@@ -48,19 +49,33 @@ fi
 # --- Trust detection -------------------------------------------------------
 # codex only shows the Yes/No trust modal for an UNtrusted cwd. When the worktree
 # (or any ancestor) is trust_level="trusted" in ~/.codex/config.toml there is no
-# modal at all, so the sleep + bare-Enter accept is dead ceremony - and the Enter
-# lands on the prompt line instead. Verified live 2026-07-21.
+# modal at all. The config check is only a hint. A config miss must still confirm
+# the visible modal before it sends Enter.
 codex_path_is_trusted() {
   local p=$1 cfg=${CODEX_HOME:-$HOME/.codex}/config.toml
   [[ -f $cfg ]] || return 1
   python3 - "$p" "$cfg" <<'PY'
-import sys, os, re
+import os
+import sys
+import tomllib
+
 target = os.path.realpath(sys.argv[1])
-cfg = open(sys.argv[2], encoding="utf-8", errors="replace").read()
+try:
+    with open(sys.argv[2], "rb") as handle:
+        config = tomllib.load(handle)
+except (OSError, tomllib.TOMLDecodeError):
+    sys.exit(1)
+
+projects = config.get("projects", {})
+if not isinstance(projects, dict):
+    sys.exit(1)
+
 trusted = {
-    os.path.realpath(m.group(1))
-    for m in re.finditer(r'^\[projects\.(?:"([^"]+)")\]\s*\n(?:(?!^\[).*\n)*?\s*trust_level\s*=\s*"trusted"',
-                         cfg, re.M)
+    os.path.realpath(path)
+    for path, settings in projects.items()
+    if isinstance(path, str)
+    and isinstance(settings, dict)
+    and settings.get("trust_level") == "trusted"
 }
 p = target
 while True:
@@ -72,6 +87,24 @@ while True:
     p = parent
 sys.exit(1)
 PY
+}
+
+codex_trust_modal_is_visible() {
+  python3 -c '
+import re
+import sys
+
+text = sys.stdin.read()
+text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text)
+text = " ".join(text.split())
+required = (
+    "Do you trust the contents of this directory?",
+    "Working with untrusted contents comes with higher risk of prompt injection.",
+    "Yes, continue",
+    "No, exit",
+)
+sys.exit(0 if all(part in text for part in required) else 1)
+'
 }
 
 TRUSTED=0
@@ -112,9 +145,19 @@ fi
 if [[ $TRUSTED -eq 1 ]]; then
   echo "TRUSTED:$REPORT_NAME cwd is trust_level=trusted; skipping modal accept"
 else
-  # NEVER send text here - any text while the modal is up CRASHES the pane.
   sleep "$INITIAL_DELAY_SECONDS"
-  herdr --session "$SESSION" agent send-keys "$PANE_ID" Enter
+  visible=$(herdr --session "$SESSION" agent read "$PANE_ID" \
+    --source visible --lines "$TRUST_TAIL_LINES" 2>/dev/null || :)
+  if printf '%s' "$visible" | codex_trust_modal_is_visible; then
+    if ! herdr --session "$SESSION" agent send-keys "$PANE_ID" Enter; then
+      echo "ERRORED:$REPORT_NAME unable to accept visible Codex trust prompt"
+      bun ~/Projects/fleetboard/fleetctl.ts attn "$FLEET_ID" "$REPORT_NAME ERRORED: unable to accept visible Codex trust prompt" || :
+      exit 1
+    fi
+    echo "TRUST_PROMPT:$REPORT_NAME visible Codex trust prompt accepted"
+  else
+    echo "TRUST_PROMPT_ABSENT:$REPORT_NAME config has no trusted ancestor; no key sent"
+  fi
 fi
 
 deadline=$(( $(date +%s) + DEADLINE_SECONDS ))
