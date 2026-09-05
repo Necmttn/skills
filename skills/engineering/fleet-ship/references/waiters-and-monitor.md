@@ -83,6 +83,7 @@ check is `python3 scripts/test-monitor-tail.py` from this skill directory.
 ```sh
 STATE="${1:-/tmp/herdr_monitor_state}"; STALL_SWEEPS="${2:-4}"   # 4 sweeps × ~120s ≈ 8 min stuck-threshold
 MACHINE_SLUG="${MACHINE_SLUG:?export the fleetctl join machine slug}"
+SESSION="${FLEET_SESSION:?export the explicit fleet session name}"
 NORMALIZER="${FLEET_SHIP_DIR:-}/scripts/monitor-tail.py"
 [ -f "$NORMALIZER" ] || { echo "ERRORED:monitor missing monitor-tail helper; set FLEET_SHIP_DIR as above"; exit 2; }
 # export NAMES="chunk-a chunk-b …" (your fleet's chunk ids) OR export FLEET_TAB=<fleet tab id> (filtered client-side; herdr agent list takes no flags) before running - scoping is mandatory
@@ -91,11 +92,11 @@ touch "$STATE"
 for sweep in $(seq 1 720); do          # ~24h at 120s; re-arm from the orchestrator on exit
   # Scope to THIS fleet's chunk names ONLY - never ring on the orchestrator or a sibling fleet's panes.
   # Set NAMES to your chunk ids ("chunk-a chunk-b …") OR filter agent list by your fleet tab id.
-  NAMES="${NAMES:-$(herdr agent list | python3 -c 'import sys,json,os;[print(a["name"]) for a in json.load(sys.stdin)["result"]["agents"] if a.get("name") and a.get("tab_id")==os.environ.get("FLEET_TAB")]' 2>/dev/null)}"
+  NAMES="${NAMES:-$(herdr --session "$SESSION" agent list | python3 -c 'import sys,json,os;[print(a["name"]) for a in json.load(sys.stdin)["result"]["agents"] if a.get("name") and a.get("tab_id")==os.environ.get("FLEET_TAB")]' 2>/dev/null)}"
   for N in $NAMES; do
     REPORT_NAME="$MACHINE_SLUG/$N"
     WT=".claude/worktrees/$N"
-    g=$(herdr agent get "$N" 2>/dev/null); [ -z "$g" ] && { echo "DEAD:$REPORT_NAME gone from agent list"; continue; }   # vanished → ring+respawn
+    g=$(herdr --session "$SESSION" agent get "$N" 2>/dev/null); [ -z "$g" ] && { echo "DEAD:$REPORT_NAME gone from agent list"; continue; }   # vanished → ring+respawn
     st=$(printf '%s' "$g" | python3 -c 'import sys,json;print(json.load(sys.stdin)["result"]["agent"]["agent_status"])' 2>/dev/null)
     # QUOTA_LOW - read the rate-limit window from telemetry (never scrape footers). "5h 100%" / "7d 0%" = percent LEFT.
     # Below QUOTA_MIN (default 10) the pane can still write: emit once and send ROTATE NOW so a handoff exists BEFORE the usage-limit error kills it.
@@ -103,10 +104,10 @@ for sweep in $(seq 1 720); do          # ~24h at 120s; re-arm from the orchestra
     if [ -n "$lim" ] && [ "$lim" -le "${QUOTA_MIN:-10}" ] && ! grep -q "^quota	$N$" "$STATE"; then
       printf 'quota\t%s\n' "$N" >> "$STATE"
       echo "QUOTA_LOW:$REPORT_NAME limit=${lim}% left"
-      case "$st" in working) : ;; *) herdr agent prompt "$N" "ROTATE NOW: write the rotation handoff per REFERENCE schema (branch, checkpoint commit, remaining work), commit it, then park with an empty prompt. Your provider quota is almost dry." >/dev/null 2>&1 ;; esac
+      case "$st" in working) : ;; *) herdr --session "$SESSION" agent prompt "$N" "ROTATE NOW: write the rotation handoff per REFERENCE schema (branch, checkpoint commit, remaining work), commit it, then park with an empty prompt. Your provider quota is almost dry." >/dev/null 2>&1 ;; esac
       continue
     fi
-    tail=$(herdr agent read "$N" --source recent --lines 40 2>/dev/null | python3 -c 'import sys,json;print(json.load(sys.stdin)["result"]["read"]["text"])' 2>/dev/null)
+    tail=$(herdr --session "$SESSION" agent read "$N" --source recent --lines 40 2>/dev/null)
     # ERRORED - ring NOW, don't wait out the stall window
     if printf '%s' "$tail" | grep -Eiq "$SIG"; then
       line=$(printf '%s' "$tail" | grep -Ei "$SIG" | tail -1)
