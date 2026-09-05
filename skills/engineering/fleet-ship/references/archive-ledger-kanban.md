@@ -1,10 +1,11 @@
 # Pane archives, teardown, ledger, and kanban
 
-## Read a pane (JSON → text)
+## Read a pane (plain text)
 ```sh
-herdr agent read <name> --source visible --lines 30 | python3 -c 'import sys,json; print(json.load(sys.stdin)["result"]["read"]["text"])'
-herdr agent get <name>   # {agent_status: idle|working|blocked|done|unknown}; .result.agent.pane_id → pane id for pane-only cmds
-ssh <host> 'herdr agent read <name> --source visible --lines 30'   # required form from another machine
+SESSION=fleet-<epic>
+herdr --session "$SESSION" agent read <name> --source visible --lines 30
+herdr --session "$SESSION" agent get <name>   # JSON: .result.agent.agent_status and .result.agent.pane_id
+ssh <host> 'herdr --session fleet-<epic> agent read <name> --source visible --lines 30'   # required form from another machine
 ```
 
 ## Archive a pane result before close (housekeeping)
