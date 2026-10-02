@@ -18,7 +18,7 @@ orchestrator can resume from those alone.
   the orchestrator parked with a half-typed draft). Submit or clear before yielding.
 - Spawn the *building* on panes; keep heavy reading/searching in **subagents** (they return conclusions,
   not file dumps), so your window holds coordination only - and those dispatches are mechanical, so they
-  carry `model:'sonnet'` (`'haiku'` for pure locate), never the inherited orchestrator model.
+  carry an explicit enabled model from the active routing file and user overrides.
 
 ## Orchestrator rotation — proactive, not incident-driven (2026-07-16)
 Orchestrator main-loops were ~78% of a measured 2-week fleet spend (ax cost split) — cost per wake grows

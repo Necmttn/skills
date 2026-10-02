@@ -94,7 +94,7 @@
   `ScheduleWakeup` may be unavailable (no CCR session). If herdr can't track an engine's status, fall that
   chunk back to one it can (codex/claude). **Engines run out of credits/quota mid-run** (grok hit a
   `403: run out of credits`, pane frozen) - detect via a pane read, close the dead pane, and re-spawn the
-  chunk on a fallback engine (grok→codex→fable/opus, ascending intelligence) in the SAME already-installed worktree. Keep >1 lane funded.
+  chunk on a compatible enabled engine from the active routing policy in the SAME already-installed worktree. Verify agent access before work resumes. Keep >1 lane funded.
   **The idle-waiter will NOT catch a frozen/errored pane** (it never goes idle) - the **liveness monitor** (above) is the
   proactive spine that catches it. Always run BOTH per active pane: the git-state waiter for *done*, the monitor for *stuck/errored/dead*.
 - **Parallelize only within a wave where chunks don't share files.** **Verify "already done" claims**

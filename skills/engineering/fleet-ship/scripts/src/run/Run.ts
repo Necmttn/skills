@@ -46,6 +46,8 @@ export const joinRun = (graph: Graph, state: RunState): RunView => {
   };
   const stageOf = (id: string): string | null => stateOf(id)?.stage ?? null;
 
+  const doneOf = (id: string) => MERGED_OR_LATER.has(stageOf(id) ?? "") && (graph.control !== "verified" || stateOf(id)?.landed === true);
+
   const depthMemo = new Map<string, number>();
   const depthOf = (id: string, seen: Set<string> = new Set()): number => {
     const hit = depthMemo.get(id);
@@ -65,10 +67,10 @@ export const joinRun = (graph: Graph, state: RunState): RunView => {
   for (const spec of graph.chunks) {
     const st = stateOf(spec.id);
     const stage = st?.stage ?? null;
-    const blockedBy = spec.deps.filter((dep) => !MERGED_OR_LATER.has(stageOf(dep) ?? ""));
+    const blockedBy = spec.deps.filter((dep) => !doneOf(dep));
     const conflictHolds = [...(conflicts.get(spec.id) ?? [])].filter((other) => ACTIVE.has(stageOf(other) ?? ""));
     const started = isStarted(stage);
-    const done = MERGED_OR_LATER.has(stage ?? "");
+    const done = doneOf(spec.id);
     const reasons: Array<string> = [];
     if (done) reasons.push(`already ${stage}`);
     else if (started) reasons.push(`in progress (${stage})`);

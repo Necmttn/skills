@@ -9,7 +9,7 @@
   in an unattended pane. (Parallel-explore generates options; it does NOT replace the user's decision.)
 - **Build:** `superpowers:subagent-driven-development` (runs `superpowers:test-driven-development` +
   `superpowers:using-git-worktrees` internally). **Seam discipline:** its `testing-anti-patterns.md` is the authority — mock only non-deterministic *leaves* (model/LLM, clock, net), NEVER the code path the test is named after.
-- **Review:** `/review-all` = `simplify` + `/codex:review` + `/codex:adversarial-review`; plus
+- **Review:** use simplification, correctness, and adversarial checks with independent reviewers selected by the active routing policy; plus
   `superpowers:requesting-code-review` / `superpowers:receiving-code-review` for the judgment on findings.
 - **Route dispatches:** `efficient-dispatch` - every Agent-tool dispatch (orchestrator or Claude pane) is
   classified mechanical-vs-judgment and mechanical ones carry an explicit cheap `model:`; `ax dispatches`

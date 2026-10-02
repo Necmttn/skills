@@ -8,6 +8,13 @@ fix, refactor, spike). Live lesson (2026-07-02): a freehanded bug-fix brief had 
 TDD sentence, but never told the pane to plan first or use subagent-driven development - the pane ran
 unstructured. Rich context does not substitute for the block; the block is what makes panes run the chain.
 
+### Verified task control
+
+For a verified epic, prepend the task ID, session ID, unique attempt token, output keys, and access probe command.
+Require the probe through the pane command tool before implementation and after resume.
+Read [task-control.md](task-control.md) for the probe and lifecycle event fields.
+The orchestrator records the results before `building`. A failed probe ends the implementation turn with a blocker report.
+
 ### Skill availability probe (run BEFORE choosing the brief variant)
 A brief never loads a skill - the pane resolves skills from ITS OWN machine+user environment. Per
 machine+user (once per fleet run, ledger-cached):
@@ -34,8 +41,8 @@ machine+user (once per fleet run, ledger-cached):
 > ONLY non-deterministic leaves (model/LLM, clock, net), NEVER the code path this chunk is named after; add
 > one test asserting the real observable effect at the real seam, not that a mocked dispatch was called
 > (delete-the-mock heuristic). SUBAGENT ROUTING (efficient-dispatch): every implementer/mechanical subagent
-> you dispatch sets model:'sonnet' explicitly (pure search/locate: 'haiku'); reviewer/judgment subagents keep
-> your model - never send review to a cheaper model, never let a mechanical dispatch inherit yours.
+> you dispatch selects an explicit enabled model from the active routing policy and user overrides;
+> select independent reviewers from the same policy. Preserve all review-only lane restrictions.
 > WORKTREE GUARD: you and EVERY subagent you dispatch work ONLY in this worktree
 > (pwd must match it before any git command); NEVER cd to or commit in the primary checkout - two live
 > incidents (2026-07-04/05) had task subagents commit to main's checkout (recovered by cherry-pick + reset,

@@ -19,10 +19,14 @@ export const Chunk = Schema.Struct({
   areas: Schema.optionalKey(Schema.Array(Schema.String)),
   acceptance: Schema.String,
   plan_ref: Schema.optionalKey(Schema.String),
+  parent: Schema.optionalKey(Schema.String),
+  outputs: Schema.optionalKey(Schema.Array(Schema.String)),
+  required_access: Schema.optionalKey(Schema.Array(Schema.Literals(["write", "git", "herdr", "network"]))),
 });
 
 export const Graph = Schema.Struct({
   version: Schema.Literal(1),
+  control: Schema.optionalKey(Schema.Literal("verified")),
   epic: Schema.String,
   repo: Schema.String,
   plan: Schema.Struct({ path: Schema.String, sha: Schema.String }),

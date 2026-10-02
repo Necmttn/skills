@@ -43,4 +43,12 @@ describe("joinRun", () => {
     const v = joinRun(FIXTURE_GRAPH, fold([...FIXTURE_EVENTS, event("fleet.chunk.building", "mbp/hotfix-1", { adhoc: true })]));
     expect(v.adhoc).toEqual(["mbp/hotfix-1"]);
   });
+  test("verified dependencies require a merge before closed counts as done", () => {
+    const closed = event("fleet.chunk.closed", "mbp/w0-ffi", {}, "2026-09-03T09:50:00Z");
+    const g = {...FIXTURE_GRAPH,control:"verified" as const};
+    expect(joinRun(g,fold([...FIXTURE_EVENTS,closed])).chunks.get("w1-ui")!.blockedBy).toEqual(["w0-ffi"]);
+    const merged = event("fleet.chunk.merged", "mbp/w0-ffi", {}, "2026-09-03T09:49:00Z");
+    expect(joinRun(g,fold([...FIXTURE_EVENTS,merged,closed])).chunks.get("w1-ui")!.blockedBy).toEqual([]);
+  });
+
 });

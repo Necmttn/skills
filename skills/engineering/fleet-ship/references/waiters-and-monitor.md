@@ -69,7 +69,7 @@ The idle-waiter blocks until `idle|done`, so it is BLIND to a pane that errored,
 `unknown` - that pane just spins to a silent ~30-40 min TIMEOUT. Run ONE monitor loop for the whole fleet
 (`run_in_background`, re-arming) alongside the per-pane waiters. It **rings** the orchestrator on a caught
 pane (via `fleetctl attn` + PushNotification); it never auto-kills - the orchestrator classifies the tail and
-recovers (close dead pane → re-spawn grok→codex→fable/opus in the same installed worktree).
+recovers after failure classification (close the confirmed dead pane → select a successor from the active routing policy → verify agent access in the same installed worktree).
 
 Error signatures (grep the tail case-insensitively - extend per engine):
 `out of credits|usage limit|hit your (usage|rate) limit|try again at|rate.?limit|429|403|5[0-9][0-9] (Bad Gateway|Internal|Service)|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|network error|connection (refused|reset|closed)|socket hang up|fetch failed|panic|Traceback|FATAL|command not found|No such file`

@@ -11,6 +11,8 @@ This file contains the shared contract. Read only the references required for th
 
 ## Reference map
 
+- Before task triage, child assignment, or recovery, read [task-control.md](references/task-control.md).
+
 - Before run registration or any merge, read [coordination-and-merge.md](references/coordination-and-merge.md).
 - Before selecting engines, placing remote work, or processing lifecycle events, read [routing-and-placement.md](references/routing-and-placement.md). Treat [fleet-routing.json](fleet-routing.json) and recorded user overrides as the routing source of truth.
 - Before creating the run map, starting a session, or assigning chunks, read [run-loop.md](references/run-loop.md).
@@ -27,7 +29,7 @@ This file contains the shared contract. Read only the references required for th
 ## Start the run
 
 1. Read the target repository instructions and the backlog source.
-2. Split the work into chunks with explicit dependencies, conflicts, and completion gates.
+2. Triage each task. Record its output, acceptance, dependencies, conflicts, and focused children.
 3. Register the fleet and create its `fleet-<epic>` herdr session.
 4. Create the run ledger and record the active routing policy and user overrides.
 5. Render `fleet state <ledger> --live` before each wave. Spawn only ready chunks.

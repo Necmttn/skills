@@ -10,7 +10,7 @@ describe("FleetEvent", () => {
     expect(one.type).toBe("fleet.chunk.merged");
     expect(one.subject).toBe("mbp/w0");
     expect(one.data).toEqual({ pr: "x#1" });
-    expect(one.time).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    expect(one.time).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
     expect(one.id).not.toBe(two.id);
   });
 

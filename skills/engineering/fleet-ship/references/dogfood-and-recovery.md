@@ -7,8 +7,8 @@
 > repro). Do NOT fix - the orchestrator triages findings into kanban cards. If the local stack will not
 > come up cleanly, that IS the top finding - report it.
 
-Spawn dogfood panes on **sonnet** (`claude --model sonnet --dangerously-skip-permissions`); opus for
-reactor-subtle merges; never fable (scoping/planning/review only).
+Select the dogfood engine and arguments from the active routing policy and user overrides.
+Apply review-only model restrictions to recovery as well.
 Run dogfood only when test/build panes are quiescent (shared ports/DB collide).
 > GATE dogfood panes on the REPORT FILE, not pane status: brief them to write findings to a known path (e.g. scratchpad/dogfood-output/report.md); the waiter polls for that file's existence. herdr status for app-driving panes flickers to `unknown` and breaks status-based waiters (a real 'stuck' — the loop went blind while the dogfood was actually done).
 
@@ -28,11 +28,11 @@ Live case 2026-09-05: five codex panes stopped mid-task with `You've hit your us
    (goal = first user message, every later user message = the steering, files edited, commands run,
    last assistant message = what it believed, LIVE git state = what is true, secrets redacted by
    pattern). Append the hard rules from the original brief and the remaining steps if you know them.
-3. Spawn the successor in the SAME workspace and SAME worktree: `herdr tab create --workspace <ws>
-   --cwd <wt> --label rescue:<name>-<engine>` -> `herdr agent start rescue-<name> --kind <engine>
-   --pane <root_pane> -- <bypass flag>` (names: lowercase, digits, `-`, `_` only - a `.` is rejected) ->
-   clear the trust prompt (`agent send-keys <n> Down Enter`) -> `agent prompt <n> "Read <brief> and
-   execute it. You replace a pane that ran out of usage; reconstruct state from the transcript first."`
+3. Spawn the successor in the SAME workspace and SAME worktree. Select its engine from the active routing policy.
+   For Codex, use `scripts/verify-codex-launch.sh` with the explicit fleet session and anchor pane.
+   That script accepts only a visible trust prompt. Its boot result does not prove access.
+   Give the successor the transcript brief. Require the agent access probe before task work.
+   Read [task-control.md](task-control.md) for attempt replacement and access evidence.
 4. Rename the dead pane's tab `<label> MOVED -> rescue-<name> (<pane>)` so nobody prompts the corpse;
    close it only after the successor has read everything it needs (archive rule applies).
 5. Re-arm the waiter and the monitor on the successor. Prevention is the `QUOTA_LOW` rung above: a pane
