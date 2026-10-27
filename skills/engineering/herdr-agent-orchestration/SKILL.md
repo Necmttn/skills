@@ -5,6 +5,11 @@ description: Control agents in herdr. Use when reading pane state, sending input
 
 # Orchestrating herdr agents
 
+For task completion, read [Required tandem review](references/tandem-review.md): a different engine reviews every task until consensus. For `aa`, Antigravity, or Argon launch details, read [Argon review (optional)](references/argon-review.md).
+
+Before assigning work, accepting completion, recovering a task, or closing a pane, read [durable-delivery.md](references/durable-delivery.md).
+It defines remote branches, draft PRs, checkpoints, delivery receipts, and recovery without a live pane.
+
 herdr runs each agent in a pane backed by a persistent server, controlled through a **socket** API. You **drive** an agent by reading its pane and sending it input - and the socket is the same control plane whether the server is local or on a remote box, so one skill covers both.
 
 Two branches:
@@ -51,7 +56,7 @@ Move an agent's work to a fresh agent - a faster machine, a clean context, or a 
 
 1. **Confirm the source is idle.** A working agent has no stable state to hand off; wait or pick another.
 2. **Make the source write the handoff.** Send it: push its branch, write a handoff document at the repo root, open a GitHub issue whose body is that document, and reply with the issue URL. The document names the branch, the checkpoint commit, and the remaining work. **Done when: the issue URL is posted and the branch is pushed.**
-3. **Isolate the target checkout.** On the target, check out the handoff's branch. If another agent already occupies that repo, give this one its own `git worktree` - never two agents in one working tree.
+3. **Isolate the target checkout.** On the target, check out the handoff's branch. If another agent already occupies that repo, give this one its own `git worktree` at `<repo>/.claude/worktrees/<task>` (the one folder every repo uses; never a sibling folder like `apps-wt`) - never two agents in one working tree.
 4. **Start the successor.** Create a pane cwd'd at the checkout in its **own labeled workspace** (one agent per workspace keeps sessions reviewable), then `herdr agent start <name> --kind <kind> --pane <pane_id> -- <agent flags>`. For an unattended run add the agent's bypass flag (codex: `--dangerously-bypass-approvals-and-sandbox`); clear the startup trust and hook prompts once it boots.
 5. **Hand it the goal.** Give the successor the handoff issue as a *tracked goal*, not a one-shot prompt - e.g. `/goal <objective referencing the issue and branch>`. **Done when: a `read` shows the successor pursuing the goal.**
 
