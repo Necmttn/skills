@@ -14,11 +14,16 @@ gate reviews, merge, track on a kanban, and dogfood. This skill *composes* our n
 it just runs it across many parallel herdr panes instead of one session.
 
 ## Multi-orchestrator coordination (MANDATORY - several fleets run this repo concurrently)
-The registry is **fleetboard** - a live board at `$FLEET_BOARD_URL` (default `http://localhost:7777`,
-server + CLI in `~/Projects/fleetboard`; VPS fleets set FLEET_BOARD_URL to the Mac's tailscale addr).
-Drive it with `bun ~/Projects/fleetboard/fleetctl.ts <register|heartbeat|claim|release|attn|event|events|deregister>`
-- claim returns exit 1 + holder when a resource is taken. Heartbeat each orchestrator wake. If the
-board is unreachable, fall back to `docs/superpowers/fleet-runs/ACTIVE.md` in the target repo.
+The registry is **fleetboard v2** - a live board deployed as a Cloudflare Worker at `$FLEET_BOARD_URL`
+(default `https://fleetboard-v2.nokta-studio.workers.dev`; the `fleetctl` CLI lives in `~/Projects/fleetboard`;
+override `FLEET_BOARD_URL` or `--board <url>` only to point at a different board deployment). Each machine
+**joins once**: `bun ~/Projects/fleetboard/fleetctl.ts join --name <slug>` mints a machine token (stored
+under `~/.config/fleetboard`), then the Mac owner approves it (`fleetctl approve <slug>`); later
+authenticated verbs read that token. Drive the board with `bun ~/Projects/fleetboard/fleetctl.ts
+<join|approve|heartbeat|register|claim|release|attn|event|events|watch|status|deregister>` - claim returns
+exit 1 + holder when a resource is taken. Heartbeat each orchestrator wake. Consume the lifecycle event log
+with `events --since <cursor>` or a live `watch` (never loop-poll `/state` for events). If the board is
+unreachable, fall back to `docs/superpowers/fleet-runs/ACTIVE.md` in the target repo.
 Live lessons that forced this: a fleet rebased main under another fleet's staged merge; three merges
 landed vitest-breaking test files; a port cleanup killed a sibling fleet's dev servers and a native
 build mid-compile.
