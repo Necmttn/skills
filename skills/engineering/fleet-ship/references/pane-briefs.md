@@ -1,5 +1,7 @@
 # Pane brief patterns
 
+Before writing a brief, read [Durable task delivery](../../herdr-agent-orchestration/references/durable-delivery.md).
+
 ## Pane briefs = CONTEXT section + DISCIPLINE BLOCK
 Every brief has two parts. The **CONTEXT section** varies per chunk (spec, bug + repro, files, constraints,
 preferred fix, invariants) - write it as richly as the chunk deserves. The **DISCIPLINE BLOCK** is FIXED -
@@ -7,6 +9,13 @@ copy the matching variant below verbatim onto the end of EVERY brief, whatever t
 fix, refactor, spike). Live lesson (2026-07-02): a freehanded bug-fix brief had excellent context and even a
 TDD sentence, but never told the pane to plan first or use subagent-driven development - the pane ran
 unstructured. Rich context does not substitute for the block; the block is what makes panes run the chain.
+
+### Verified task control
+
+For a verified epic, prepend the task ID, session ID, unique attempt token, output keys, and access probe command.
+Require the probe through the pane command tool before implementation and after resume.
+Read [task-control.md](task-control.md) for the probe and lifecycle event fields.
+The orchestrator records the results before `building`. A failed probe ends the implementation turn with a blocker report.
 
 ### Skill availability probe (run BEFORE choosing the brief variant)
 A brief never loads a skill - the pane resolves skills from ITS OWN machine+user environment. Per
@@ -34,8 +43,8 @@ machine+user (once per fleet run, ledger-cached):
 > ONLY non-deterministic leaves (model/LLM, clock, net), NEVER the code path this chunk is named after; add
 > one test asserting the real observable effect at the real seam, not that a mocked dispatch was called
 > (delete-the-mock heuristic). SUBAGENT ROUTING (efficient-dispatch): every implementer/mechanical subagent
-> you dispatch sets model:'sonnet' explicitly (pure search/locate: 'haiku'); reviewer/judgment subagents keep
-> your model - never send review to a cheaper model, never let a mechanical dispatch inherit yours.
+> you dispatch selects an explicit enabled model from the active routing policy and user overrides;
+> select independent reviewers from the same policy. Preserve all review-only lane restrictions.
 > WORKTREE GUARD: you and EVERY subagent you dispatch work ONLY in this worktree
 > (pwd must match it before any git command); NEVER cd to or commit in the primary checkout - two live
 > incidents (2026-07-04/05) had task subagents commit to main's checkout (recovered by cherry-pick + reset,
@@ -45,12 +54,11 @@ machine+user (once per fleet run, ledger-cached):
 > pipe it through tail/grep before checking $? (a piped exit masked a real TS error twice)>. Then run
 > git add -A ':!BRIEF.md' ':!REPORT.md' && git commit
 > (one conventional commit; worktree-root scratch files never ship - and an uncommitted worktree is treated
-> as UNFINISHED), STOP and report as
-> `<report-name>`: commit SHA + test summary + concerns. Do NOT pause to ask how to finish; do NOT push,
-> open a PR, or merge - the orchestrator owns review + merge. SIGNAL STEP (mandatory, LAST, even on failure):
+> as UNFINISHED), then publish and report as
+> `<report-name>`: commit SHA + test summary + concerns. Push your assigned branch, update its draft PR,
+> commit the recovery record, and verify the remote delivery receipt before STOP. The orchestrator owns review and merge. SIGNAL STEP (mandatory, LAST, even on failure):
 > emit the lifecycle event - on DONE (work committed) run `bun ~/Projects/fleetboard/fleetctl.ts event
-> BUILT --machine <machine-slug> --chunk <chunk-id> --gist "<one-line gist>"` (DONE maps to BUILT at
-> commit); on BLOCKED/ERROR there is no lifecycle stage - ring
+> BUILT --machine <machine-slug> --chunk <chunk-id> --gist "<one-line gist>"` (DONE maps to BUILT after the verified remote delivery receipt); on BLOCKED/ERROR there is no lifecycle stage - ring
 > `bun ~/Projects/fleetboard/fleetctl.ts attn <fleet-id> "<report-name> BLOCKED|ERROR: <one-line gist>"`
 > and write the detail + what you need into REPORT.md at the worktree root. FALLBACK only when the board
 > is unreachable (the fleetctl command exits non-zero): append one line
@@ -71,12 +79,13 @@ machine+user (once per fleet run, ledger-cached):
 > run gates from the worktree. GATES before done: <repo gates, real exit codes - never pipe tsc through
 > tail/grep before checking $?>. Then run git add -A ':!BRIEF.md' ':!REPORT.md' && git commit (one
 > conventional commit; worktree-root scratch never ships - and an uncommitted worktree is treated as
-> UNFINISHED), STOP and report as `<report-name>`: commit SHA + test
+> UNFINISHED), then publish and report as `<report-name>`: commit SHA + test
 > summary + concerns.
-> Do NOT pause to ask how to finish; do NOT push, open a PR, or merge - the orchestrator owns review + merge. SIGNAL
+> Push your assigned branch, update its draft PR, commit the recovery record, and verify the remote delivery receipt
+> before STOP. The orchestrator owns review and merge. SIGNAL
 > STEP (mandatory, LAST, even on failure): emit the lifecycle event - on DONE (work committed) run
 > `bun ~/Projects/fleetboard/fleetctl.ts event BUILT --machine <machine-slug> --chunk <chunk-id> --gist
-> "<one-line gist>"` (DONE maps to BUILT at commit); on BLOCKED/ERROR there is no lifecycle stage - ring
+> "<one-line gist>"` (DONE maps to BUILT after the verified remote delivery receipt); on BLOCKED/ERROR there is no lifecycle stage - ring
 > `bun ~/Projects/fleetboard/fleetctl.ts attn <fleet-id> "<report-name> BLOCKED|ERROR: <one-line gist>"`
 > and write the detail + what you need into REPORT.md at the worktree root. FALLBACK only when the board
 > is unreachable (the fleetctl command exits non-zero): append one line `date -Iseconds` + " <report-name>
@@ -97,6 +106,6 @@ own context and append the block above.
 > dispatch was called (delete-the-mock heuristic: if the test still passes with the mock removed, it tests
 > nothing). Gates before done: bun run typecheck exits 0, bun run
 > verify:effect 0 errors, the <named> suites green. Keep <invariant, e.g. daemon-mode> unchanged. Then
-> COMMIT your work on the branch as one conventional commit, then STOP and report commit SHAs, a test
-> summary, and any concerns. Do NOT pause to ask how to finish, and do NOT open a PR or push or merge; the
-> orchestrator handles review + merge. Begin now.
+> COMMIT your work on the branch, publish the delivery receipt, then report commit SHAs, a test
+> summary, concerns, verified remote SHA, draft PR URL, and recovery record path. Push the assigned branch
+> and update its draft PR before STOP. The orchestrator handles review and merge. Begin now.

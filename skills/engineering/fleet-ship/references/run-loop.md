@@ -1,5 +1,8 @@
 # Run setup and chunk loop
 
+Before assignment or acceptance, read [Durable task delivery](../../herdr-agent-orchestration/references/durable-delivery.md).
+Create each task branch and draft PR before unattended assignment. Verify its remote receipt before BUILT.
+
 ## Run map — wayfinder-inspired: ONE issue the human reads to understand the whole run
 The kanban shows status and the archive holds detail, but neither answers "where is this effort and what
 has been decided?" at a glance. Borrow the `wayfinder` skill's map (see that skill for the full pattern):
@@ -107,7 +110,7 @@ is the shared truth, the ledger is the offline one - `fleet state` reads the led
    mocked dispatch was called) → gates (CONCRETE commands, named: `bun run typecheck` 0,
    `verify:effect` 0, suites green) →
    **`git add -A ':!BRIEF.md' ':!REPORT.md' && git commit` before STOP, then report as
-   `<slug>/<chunk-id>`; do NOT push/PR/merge** (uncommitted worktree = UNFINISHED to the waiter). Claude
+   `<slug>/<chunk-id>` with the verified remote SHA, draft PR URL, and committed recovery record; leave ready status and merge to the coordinator** (uncommitted worktree = UNFINISHED to the waiter). Claude
    panes get the skill NAMES (they
    have the Skill tool); codex/pi panes get the non-Claude variant with the discipline spelled out as text.
    **Live lesson (2026-07-02): a freehanded bug-fix brief had excellent context + a TDD sentence but never

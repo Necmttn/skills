@@ -69,6 +69,17 @@ export const checkGraph = (graph: Graph): ReadonlyArray<Finding> => {
     }
   }
 
+  for (const chunk of graph.chunks) {
+    if (chunk.parent && !ids.has(chunk.parent)) err("G130", chunk.id, `unknown parent ${chunk.parent}`);
+    const ancestry = new Set([chunk.id]);
+    let parent = chunk.parent;
+    while (parent && ids.has(parent)) {
+      if (ancestry.has(parent)) { err("G131", chunk.id, `parent cycle through ${parent}`); break; }
+      ancestry.add(parent);
+      parent = graph.chunks.find(c => c.id === parent)?.parent;
+    }
+  }
+
   const cycle = findCycleMember(graph);
   if (cycle) err("G120", cycle, `dependency cycle through ${cycle}`);
 

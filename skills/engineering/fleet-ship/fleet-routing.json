@@ -3,6 +3,42 @@
   "comment": "fleet-ship engine routing - edit lanes freely; the orchestrator reads this at fleet start and after any routing instruction. Resolution order: user instruction recorded in the run ledger > this file > a compatible installed fallback for the same work class.",
   "lanes": [
     {
+      "id": "review",
+      "match": "Required cross-engine tandem review of every task: PR diffs, chunk commits, plans, reports, and user-facing copy. Preserve additional technical review requirements.",
+      "engine": "cross-engine",
+      "argv": "use reviewers[builder engine] in order; verify model and independence; record unavailable fallback",
+      "enabled": true,
+      "reason": "Prefer independent Argon. If unavailable or same-engine, use frontier Codex/Astra or Claude Opus/Fable from another engine. Pin and verify model identity. Gemini Flash and other lightweight models never satisfy required review. Worker cost limits do not reduce review quality. Preserve findings across fallback and require consensus; block if no eligible frontier reviewer is available.",
+      "origin": "user 2026-10-28: Argon first when available, frontier Codex/Claude/Astra/Fable fallback; no lightweight reviewers",
+      "reviewers": {
+        "claude": [
+          "agy --model gemini-4-argon-high --mode plan --print \"$BRIEF\"",
+          "codex exec --model gpt-6-astra -c model_reasoning_effort=\"medium\" --skip-git-repo-check --sandbox read-only \"$BRIEF\" </dev/null"
+        ],
+        "codex": [
+          "agy --model gemini-4-argon-high --mode plan --print \"$BRIEF\"",
+          "claude --model opus -p \"$BRIEF\""
+        ],
+        "agy": [
+          "codex exec --model gpt-6-astra -c model_reasoning_effort=\"medium\" --skip-git-repo-check --sandbox read-only \"$BRIEF\" </dev/null",
+          "claude --model opus -p \"$BRIEF\""
+        ],
+        "gemini": [
+          "codex exec --model gpt-6-astra -c model_reasoning_effort=\"medium\" --skip-git-repo-check --sandbox read-only \"$BRIEF\" </dev/null",
+          "claude --model opus -p \"$BRIEF\""
+        ]
+      }
+    },
+    {
+      "id": "design-plan",
+      "match": "Design plans, implementation plans, architecture planning, and spec/design-document authoring. This lane takes precedence over frontier and judgment for planning work.",
+      "engine": "codex",
+      "argv": "codex --dangerously-bypass-approvals-and-sandbox -m gpt-6-astra -c model_reasoning_effort=\"high\"",
+      "enabled": true,
+      "reason": "Use Astra explicitly for design plans. Do not substitute Opus or Fable for planning without a new user instruction.",
+      "origin": "user 2026-09-08: use astra for design plans from now on, update fleet routing"
+    },
+    {
       "id": "mechanical",
       "match": "clear spec, schema/validator/wiring, 1-3 files, mechanical sweeps",
       "engine": "codex",
@@ -22,7 +58,7 @@
     },
     {
       "id": "judgment",
-      "match": "reactor-subtle, security-critical, multi-file design, seam-critical",
+      "match": "reactor-subtle, security-critical, multi-file implementation, seam-critical; excludes design-plan authoring (Astra)",
       "engine": "opus",
       "argv": "claude --model opus --dangerously-skip-permissions",
       "enabled": true,
@@ -31,11 +67,11 @@
     },
     {
       "id": "frontier",
-      "match": "scoping, planning, spec/design-doc authoring, and REVIEW of plans/reports/diffs ONLY - never a build lane; route builds to mechanical (codex/grok) or judgment (opus, sonnet taste floor)",
+      "match": "Review of plans, reports, and diffs only; design and plan authoring route to design-plan (Astra). Never a build lane.",
       "engine": "fable",
-      "argv": "claude --model fable --dangerously-skip-permissions",
+      "argv": "claude --model fable -p \"$BRIEF\"",
       "enabled": true,
-      "reason": "Fable 5 - newest flagship, most expensive; reserve for high-leverage scoping/planning/review",
+      "reason": "Retain independent frontier review; user 2026-09-08 routes planning and design authoring to Astra. When reviewing, follow the Argon-first review lane and verify the Fable model identity; use a review-only launch without a permission bypass.",
       "origin": "user 2026-07-12: fable only for scoping/planning tasks and reviewing plans and reports (persisted from post-epic run steer)"
     },
     {

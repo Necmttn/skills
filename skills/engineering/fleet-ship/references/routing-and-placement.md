@@ -9,7 +9,7 @@
   in an unattended pane. (Parallel-explore generates options; it does NOT replace the user's decision.)
 - **Build:** `superpowers:subagent-driven-development` (runs `superpowers:test-driven-development` +
   `superpowers:using-git-worktrees` internally). **Seam discipline:** its `testing-anti-patterns.md` is the authority — mock only non-deterministic *leaves* (model/LLM, clock, net), NEVER the code path the test is named after.
-- **Review:** `/review-all` = `simplify` + `/codex:review` + `/codex:adversarial-review`; plus
+- **Review:** use simplification, correctness, and adversarial checks with independent reviewers selected by the active routing policy; plus
   `superpowers:requesting-code-review` / `superpowers:receiving-code-review` for the judgment on findings.
 - **Route dispatches:** `efficient-dispatch` - every Agent-tool dispatch (orchestrator or Claude pane) is
   classified mechanical-vs-judgment and mechanical ones carry an explicit cheap `model:`; `ax dispatches`
@@ -34,7 +34,7 @@ Use this precedence:
 2. The enabled lanes in the routing file.
 3. A compatible installed engine with the same work class when the selected engine is unavailable.
 
-Verify that each selected engine and its launch arguments work on the target machine before assignment. Record an unavailable lane and the fallback. Keep the same worktree when a failed gate requires a stronger lane.
+Verify that each selected engine and its launch arguments work on the target machine before assignment. For required review, follow [the tandem contract](../../herdr-agent-orchestration/references/tandem-review.md): prefer independent Argon, then an eligible frontier Codex/Astra or Claude Opus/Fable reviewer if unavailable. Lightweight fallback never satisfies review. Record an unavailable lane and the fallback. Keep the same worktree when a failed gate requires a stronger lane.
 
 Route from each lane's `match`, current capacity, and the chunk risk. Use an independent engine for review. The orchestrator owns review triage and merge decisions.
 

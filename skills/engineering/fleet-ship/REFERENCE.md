@@ -1,5 +1,8 @@
 # Fleet Ship reference index
 
+Before assignment, completion, rotation, or closure, read [Durable task delivery](../herdr-agent-orchestration/references/durable-delivery.md).
+Workers publish their assigned branches and maintain draft PRs. The coordinator owns review and merge.
+
 This file keeps older references valid. Read the focused file for the current operation.
 
 - Engine choice and pane launch: [lanes-and-launch.md](references/lanes-and-launch.md)

@@ -5,13 +5,20 @@ description: Orchestrate parallel implementation across herdr panes for a backlo
 
 # Fleet Ship
 
+Before accepting any completed task, read [Required tandem review](../herdr-agent-orchestration/references/tandem-review.md). This applies to every chunk, including copy, plans, and reports.
+
+Before assignment, completion, rotation, or closure, read [Durable task delivery](../herdr-agent-orchestration/references/durable-delivery.md).
+Workers publish their assigned branches and maintain draft PRs. The coordinator owns review and merge.
+
 Run one fleet across isolated herdr panes. Plan dependency waves, route each chunk, review it, merge it, and verify it in use.
 
 This file contains the shared contract. Read only the references required for the current phase or operating mode.
 
 ## Reference map
 
-- Before run registration or any merge, read [coordination-and-merge.md](references/coordination-and-merge.md).
+- Before task triage, child assignment, or recovery, read [task-control.md](references/task-control.md).
+
+- Before connection checks, run registration, attention waits, or any merge, read [coordination-and-merge.md](references/coordination-and-merge.md).
 - Before selecting engines, placing remote work, or processing lifecycle events, read [routing-and-placement.md](references/routing-and-placement.md). Treat [fleet-routing.json](fleet-routing.json) and recorded user overrides as the routing source of truth.
 - Before creating the run map, starting a session, or assigning chunks, read [run-loop.md](references/run-loop.md).
 - When writing pane briefs, read [pane-briefs.md](references/pane-briefs.md). When a lane has a special launch protocol, also read [lanes-and-launch.md](references/lanes-and-launch.md).
@@ -27,12 +34,13 @@ This file contains the shared contract. Read only the references required for th
 ## Start the run
 
 1. Read the target repository instructions and the backlog source.
-2. Split the work into chunks with explicit dependencies, conflicts, and completion gates.
-3. Register the fleet and create its `fleet-<epic>` herdr session.
+2. Triage each task. Record its output, acceptance, dependencies, conflicts, and focused children.
+3. Verify the board connection and machine policy, register the fleet, and create its `fleet-<epic>` herdr session.
 4. Create the run ledger and record the active routing policy and user overrides.
 5. Render `fleet state <ledger> --live` before each wave. Spawn only ready chunks.
 
 The run state lives in the ledger, fleetboard, git, and the run map. Rebuild state from these sources on each wake.
+Use Fleetboard MCPHub tools for shared reads when available; use the joined machine's CLI identity for coordination writes.
 
 ## Shared chunk lifecycle
 
@@ -41,7 +49,8 @@ Each chunk moves through this sequence:
 `ASSIGNED -> PLANNED -> BUILT -> IN_REVIEW -> GATED -> MERGED -> DOGFOODED`
 
 - Give each build pane one isolated worktree and one focused brief.
-- Require the pane to commit its implementation and report its real gate results.
+- Require the pane to push its task branch, maintain its draft PR, and commit its recovery record.
+- Verify the remote delivery receipt before accepting BUILT. Report actual gate results.
 - Use both the completion waiter and the liveness monitor. A status change alone does not prove completion.
 - Review with an engine different from the builder. The orchestrator resolves findings and owns the final gate.
 - Merge only after the full review gate passes. Use the exclusive `main-merge` claim for rebase, root gate, merge, and push.

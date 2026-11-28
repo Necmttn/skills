@@ -22,7 +22,7 @@ Keep the host explicit on each remote call. The `herdr --remote` option opens th
 
 Read [fleet-routing.json](../fleet-routing.json) at run start and after any routing instruction. Its enabled lane records supply the work match, engine, and launch arguments.
 
-Before assignment, verify the engine and arguments on the target machine. Record an unavailable lane and select another enabled lane for the same work class. Preserve explicit user overrides in the run ledger.
+Before assignment, verify the engine and arguments on the target machine. For required review, follow [the tandem contract](../../herdr-agent-orchestration/references/tandem-review.md): prefer independent Argon; if unavailable or ineligible, use a frontier Codex/Astra or Claude Opus/Fable reviewer from a different engine. Lightweight fallback does not qualify. Record an unavailable lane and select another enabled lane for the same work class. Preserve explicit user overrides in the run ledger.
 
 The routing file owns model aliases and effort settings. This reference does not copy them.
 

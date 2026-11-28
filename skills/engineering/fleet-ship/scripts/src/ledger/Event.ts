@@ -46,7 +46,7 @@ export const parseLine = (raw: string, line = 0): Result.Result<FleetEvent, Malf
 
 export const isFleetType = (type: string): type is FleetEvent["type"] => /^fleet\.[a-z][a-z0-9._-]*$/.test(type);
 
-const isoSeconds = (date: Date) => date.toISOString().replace(/\.\d{3}Z$/, "Z");
+const isoTime = (date: Date) => date.toISOString();
 
 /** Mint a record: id and time are filled in here so no caller ever hand-writes them. */
 export const makeEvent = (input: {
@@ -60,7 +60,7 @@ export const makeEvent = (input: {
   id: crypto.randomUUID().replace(/-/g, ""),
   source: input.source,
   type: input.type,
-  time: isoSeconds(input.now ?? new Date()),
+  time: isoTime(input.now ?? new Date()),
   subject: input.subject,
   data: input.data,
 });

@@ -18,7 +18,7 @@ orchestrator can resume from those alone.
   the orchestrator parked with a half-typed draft). Submit or clear before yielding.
 - Spawn the *building* on panes; keep heavy reading/searching in **subagents** (they return conclusions,
   not file dumps), so your window holds coordination only - and those dispatches are mechanical, so they
-  carry `model:'sonnet'` (`'haiku'` for pure locate), never the inherited orchestrator model.
+  carry an explicit enabled model from the active routing file and user overrides.
 
 ## Orchestrator rotation — proactive, not incident-driven (2026-07-16)
 Orchestrator main-loops were ~78% of a measured 2-week fleet spend (ax cost split) — cost per wake grows
@@ -28,7 +28,7 @@ sources: `docs/research/orchestrator-context-reduction.md` in the apps repo).
   (a) ~70-75% of context window (leaves room to write the handoff BEFORE auto-compact can fire mid-handoff);
   (b) 4-6h of active wakes as a hard wall-clock ceiling; (c) any rotation-blocking cause observed 2 cycles
   in a row = incident, rotate now; (d) user says "rotate" — immediate.
-- **Rotation is ONE atomic instruction:** write the handoff doc + commit + park with an empty prompt — never
+- **Rotation is ONE atomic instruction:** write the handoff doc + commit + push + update the draft PR + verify the delivery receipt + park with an empty prompt — never
   a sequence a watchdog must observe from outside.
 - **Handoff = pointers + fresh query results, never narrative summary** (schema in REFERENCE.md). The
   successor gets the same SOURCES the predecessor had (ledger path, kanban, agent list, event-log

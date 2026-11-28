@@ -11,8 +11,10 @@
 import { BunFileSystem, BunPath, BunServices } from "@effect/platform-bun";
 import { Cause, Data, Effect, Exit, FileSystem, Layer, Option, Result } from "effect";
 import { Argument, CliError, Command, Flag } from "effect/unstable/cli";
-import { basename, extname } from "node:path";
+import { basename, extname, dirname, resolve } from "node:path";
 import { hostname } from "node:os";
+import { mkdir, rmdir, realpath } from "node:fs/promises";
+import { controlError, childrenOf, taskEvents, normalizeTaskSubjects, taskComplete } from "./src/task/control.ts";
 import { parseData } from "./src/cli/data.ts";
 import { bundledWorkflowPath, epicPaths, isLedgerFile, slugOf } from "./src/cli/epic.ts";
 import { emptyGraph, encodeGraph, holdOf, parseGraph } from "./src/graph/Graph.ts";
@@ -74,10 +76,33 @@ const loadRun = (dir: string) =>
     if (!graph) return yield* new UsageError({ message: `no graph.json in ${paths.dir} - run fleet init, then write the graph` });
     const { events, malformed } = yield* readLedger(dir);
     for (const item of malformed) yield* stderr(`fleet: ${item.file ?? paths.ledger} line ${item.line} malformed (${item.reason})`);
-    const state = fold(events);
+    const state = fold(graph?.control === "verified" ? normalizeTaskSubjects(events) : events);
     if (!state.epic) state.epic = paths.epic;
     return { paths, graph, events, malformed, state, view: joinRun(graph, state) };
   });
+
+const withLogLock = <A, E, R>(target: string, effect: Effect.Effect<A, E, R>) => {
+  if (isLedgerFile(target)) return Effect.gen(function* () {
+    const file = yield* Effect.tryPromise({
+      try: async () => {
+        try { return await realpath(target); }
+        catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+          return resolve(await realpath(dirname(resolve(target))), basename(target));
+        }
+      }, catch: error => new UsageError({ message: `cannot resolve ledger target: ${String(error)}` }),
+    });
+    const graph = yield* loadGraph(resolve(dirname(file), "graph.json"));
+    if (graph?.control === "verified") return yield* new UsageError({ message: `verified epic requires directory target ${dirname(file)}; direct ledger-file writes are refused` });
+    return yield* effect;
+  });
+  const path = epicPaths(target, slugOf()).dir + "/.write-lock";
+  return Effect.acquireUseRelease(
+    Effect.tryPromise({ try: () => mkdir(path), catch: () => new UsageError({ message: `cannot acquire ${path}; check the directory and active writer before retry` }) }),
+    () => effect,
+    () => Effect.tryPromise({ try: () => rmdir(path), catch: error => error }).pipe(Effect.orDie),
+  );
+};
 
 // ---- log --------------------------------------------------------------------------------
 const logCommand = Command.make(
@@ -91,7 +116,7 @@ const logCommand = Command.make(
     pairs: Argument.variadic(Argument.string("pair")),
   },
   ({ force, adhoc, target, type, subject, pairs }) =>
-    Effect.gen(function* () {
+    withLogLock(target, Effect.gen(function* () {
       if (!isFleetType(type)) return yield* new UsageError({ message: `type must be in the fleet.* namespace, lowercase dotted (got ${JSON.stringify(type)})` });
       const parsed = parseData(pairs);
       if (Result.isFailure(parsed)) return yield* new UsageError({ message: parsed.failure });
@@ -99,12 +124,23 @@ const logCommand = Command.make(
       const epicMode = !isLedgerFile(target);
       const paths = epicMode ? epicPaths(target, slugOf()) : null;
 
+      if (epicMode && paths) {
+        const graph = yield* loadGraph(paths.graph);
+        if (graph?.control === "verified") {
+          const { events, malformed } = yield* readLedger(target);
+          if (malformed.length) return yield* new UsageError({ message: "verified control requires a valid ledger" });
+          const errors = checkGraph(graph);
+          if (hasErrors(errors)) return yield* new GraphInvalid({ message: formatFindings(errors) });
+          const error = controlError(graph, events, type, subject, data);
+          if (error) return yield* new UsageError({ message: error });
+        }
+      }
       if (epicMode && paths && type.startsWith("fleet.chunk.")) {
         const stage = type.slice("fleet.chunk.".length);
         const graph = yield* loadGraph(paths.graph);
         const workflow = yield* loadWorkflow;
         const { events } = yield* readLedger(target);
-        const state = fold(events);
+        const state = fold(graph?.control === "verified" ? normalizeTaskSubjects(events) : events);
         const id = bareId(subject);
         const spec = graph ? chunkById(graph).get(id) : undefined;
         if (graph && !spec && !adhoc) return yield* new UsageError({ message: `chunk ${id} is not in ${paths.graph} (use --adhoc for a hotfix chunk)` });
@@ -132,8 +168,28 @@ const logCommand = Command.make(
       yield* Effect.gen(function* () {
         yield* (yield* Ledger).append(event);
       }).pipe(Effect.provide(ledgerLayerFor(target)));
-    }),
+    })),
 ).pipe(Command.withDescription("Append one fleet.* CloudEvents record; in epic mode the chunk transition is checked"));
+
+const tasksCommand = Command.make("tasks", { dir: Argument.string("epic-dir") }, ({ dir }) =>
+  Effect.gen(function* () {
+    const { graph, events, view } = yield* loadRun(dir);
+    const lines = [`tasks: ${graph.epic}  control: ${graph.control ?? "legacy"}`];
+    for (const spec of graph.chunks) {
+      const task = view.chunks.get(spec.id)!;
+      const history = taskEvents(events, spec.id);
+      const attempt = [...history].reverse().find(e => ["fleet.chunk.spawned", "fleet.chunk.building"].includes(e.type));
+      const access = [...history].reverse().find(e => e.type === "fleet.access.probed" && e.data.attempt === attempt?.data.attempt);
+      const children = childrenOf(graph, spec.id);
+      const unresolved = children.filter(c => !taskComplete(taskEvents(events, c.id)));
+      lines.push(`${spec.id}: ${task.stage ?? "queued"} | ${task.reason}`);
+      lines.push(`  parent=${spec.parent ?? "-"} children=${children.map(c => c.id).join(",") || "-"} unresolved=${unresolved.map(c => c.id).join(",") || "-"}`);
+      lines.push(`  attempt=${String(attempt?.data.attempt ?? "-")} session=${String(attempt?.data.session ?? "-")} outputs=${(spec.outputs ?? []).join(",") || "-"}`);
+      lines.push(`  access=${access ? JSON.stringify(access.data) : "not probed"}`);
+    }
+    yield* stdout(lines.join("\n") + "\n");
+  }),
+).pipe(Command.withDescription("Show durable tasks, children, attempts, access, and output contracts"));
 
 const graphCheckCommand = Command.make(
   "check",
@@ -232,7 +288,7 @@ const stateCommand = Command.make(
       const graph = paths ? yield* loadGraph(paths.graph) : null;
       const { events, malformed } = yield* readLedger(target);
       for (const item of malformed) yield* stderr(`fleet-state: ${item.file ? item.file + " " : ""}line ${item.line} malformed (${item.reason}): ${item.raw.slice(0, 80)}`);
-      const state = fold(events);
+      const state = fold(graph?.control === "verified" ? normalizeTaskSubjects(events) : events);
       if (!state.epic) state.epic = paths ? paths.epic : basename(target, extname(target));
       const sessionName = Option.getOrNull(session) ?? state.session;
       const agents = live
@@ -274,7 +330,7 @@ const teardownCommand = Command.make(
 // ---- root -------------------------------------------------------------------------------
 const root = Command.make("fleet").pipe(
   Command.withDescription("fleet-ship ledger tooling: JSONL CloudEvents ledger, state view, teardown"),
-  Command.withSubcommands([logCommand, stateCommand, teardownCommand, graphCommand, initCommand, nextCommand, statusCommand, statsCommand]),
+  Command.withSubcommands([tasksCommand, logCommand, stateCommand, teardownCommand, graphCommand, initCommand, nextCommand, statusCommand, statsCommand]),
 );
 
 const isCliError = (error: unknown): boolean => CliError.isCliError(error);

@@ -30,7 +30,8 @@ genuinely-`working` pane).
 4. **DEAD/gone** - pane vanished from `agent list` (crashed / user closed) but its chunk isn't merged → ring +
    re-spawn on the fallback engine in the SAME already-installed worktree.
 5. **Recover a caught pane** via the Hard-rules credits/frozen path: close the dead pane → re-spawn
-   grok→codex→fable/opus (ascending intelligence) in the same worktree → re-arm BOTH its waiter and the monitor.
+   use the active routing policy in the same worktree → verify access inside the successor session → re-arm BOTH its waiter and the monitor.
+   Classify permission, authentication, network, runtime, and quota failures separately. Read [task-control.md](task-control.md) before recovery.
    A pane that died on a usage limit WITHOUT a handoff is rebuilt from its transcript on disk - follow
    REFERENCE 'Dead-pane rescue' (`bun scripts/session-handoff.ts <pane>` renders the brief from the codex
    rollout / claude project jsonl; successor in the same workspace; rename the corpse's tab MOVED).
@@ -41,20 +42,19 @@ genuinely-`working` pane).
 ## Housekeeping — close done panes, KEEP their results (restorable)
 A pane's scrollback/result is LOST on `herdr pane close` (herdr has no transcript export; only the *session* persists, and even that is not guaranteed re-attachable after close). So **capture before you close**, into a git-tracked run archive — the durable, restorable record of what each agent actually did.
 
-Per chunk, right after merge (step 7), BEFORE closing:
+Per completed attempt, after its commit and report, BEFORE closing:
 1. **Capture the pane's final report:** `herdr agent read <name> --source recent --lines 400` → the report text (files, commit, test summary, concerns).
 2. **Append to the run archive** (git-tracked → permanent, greppable, travels with the code): `docs/superpowers/fleet-runs/<epic>.md`, one section per chunk: `## <machine-slug>/<chunk-id>` + PR# + merge commit + gate verdict + test summary + the captured report + concerns. Commit it (part of the merge or a follow-up housekeeping commit). Link it on the kanban card.
-3. **THEN teardown:** `herdr --session fleet-<epic> pane close <pane_id>` (resolve id from the local bare name; use SSH when remote) + `fleet log <ledger> fleet.resource.closed pane:<pane_id>` → `git worktree remove` → `git branch -D` → **DerivedData sweep** (every Xcode build in a worktree mints a fresh `~/Library/Developer/Xcode/DerivedData/<App>-<hash>` dir, 5-9GB each; 80 leaked dirs = 394GB, live lesson 2026-07-17). Match by exact `WorkspacePath` inside the removed worktree - never by app-name pattern (concurrent fleets build the same app from other worktrees). See REFERENCE 'Archive a pane result before close' for the snippet. Last chunk of the run: rename the tab `fleet:<epic> ✓done` on primary or `fleet:<epic>@<slug> ✓done` on a non-primary machine (or close it).
+3. **Verify the remote delivery receipt, then close the recorded idle pane:** `herdr --session fleet-<epic> pane close <pane_id>` (resolve id from the local bare name; use SSH when remote) + `fleet log <ledger> fleet.resource.closed pane:<pane_id>`. Keep its worktree and branch until merge and result verification. After merge, remove only owned worktrees with `git worktree remove`, then use `git branch -d` for verified merged branches. Continue with the **DerivedData sweep** (every Xcode build in a worktree mints a fresh `~/Library/Developer/Xcode/DerivedData/<App>-<hash>` dir, 5-9GB each; 80 leaked dirs = 394GB, live lesson 2026-07-17). Match by exact `WorkspacePath` inside the removed worktree - never by app-name pattern (concurrent fleets build the same app from other worktrees). See REFERENCE 'Archive a pane result before close' for the snippet. Last chunk of the run: rename the tab `fleet:<epic> ✓done` on primary or `fleet:<epic>@<slug> ✓done` on a non-primary machine (or close it).
 4. **Restore** later: read `docs/superpowers/fleet-runs/<epic>.md` (the authority) and render the ledger
    (`fleet state docs/superpowers/fleet-runs/<epic>.jsonl`); use `herdr session attach fleet-<epic>` for
    a local live re-entry, or `herdr --remote <host> --session fleet-<epic>` for remote UI attach WHILE the
    session still exists (teardown deletes it); never use `--remote` to drive subcommands.
 **Archive-then-close applies to ALL fleet-spawned panes: review, dogfood, fix, and supervisor panes included, not just chunk panes** (live lesson 2026-07-10: a spent cross-review pane + a gated-out chunk pane lingered unclosed; the rule read as chunk-only). A review pane's verdict goes into the run archive under the chunk it reviewed.
 Do NOT let done panes pile up (they clutter the fleet tab + hold worktrees) — but never trade the result for the cleanup.
-**Close at COMMIT+REPORT, not at merge (2026-07-13, user rule — 11 idle panes piled up waiting out a long review queue).**
-A build pane's job ends when its branch is committed and its report is captured; the WORKTREE + BRANCH are the durable
-artifacts the gate/merge needs — the pane is not. As soon as the waiter fires READY and you've archived
-`agent read --source recent`, CLOSE the pane; run cross-review/gates against the worktree, and only tear down the
+**Close at VERIFIED REMOTE RECEIPT+REPORT, not at merge (2026-07-13, user rule — 11 idle panes piled up waiting out a long review queue).**
+A build pane's job ends when its branch and recovery record are pushed, its draft PR is current, and its report is captured; the WORKTREE + BRANCH are the durable
+artifacts the gate/merge needs — the pane is not. As soon as the waiter fires READY, verify the delivery receipt and archive the accepted result before closing the pane; run cross-review/gates against the worktree, and only tear down the
 worktree+branch after merge. Exception: a pane you expect to send back imminently (review already running, verdict
 minutes away) may stay for ONE gate cycle — a send-back to a closed pane costs a fresh spawn in the same worktree with
 the findings as the brief, which is acceptable and often cleaner (fresh context) than keeping N idle panes alive.

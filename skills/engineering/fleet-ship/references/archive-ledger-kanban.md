@@ -1,5 +1,8 @@
 # Pane archives, teardown, ledger, and kanban
 
+Before accepting completion or executing closure, verify [Durable task delivery](../../herdr-agent-orchestration/references/durable-delivery.md).
+A local commit and report alone do not permit pane closure. Preserve a remote branch, draft PR, and committed recovery record.
+
 ## Read a pane (plain text)
 ```sh
 SESSION=fleet-<epic>

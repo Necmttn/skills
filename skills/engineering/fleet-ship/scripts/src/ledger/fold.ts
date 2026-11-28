@@ -4,6 +4,10 @@ import { causeFor, EVIDENCE_STAGES, RETURNS_TO_BUILDING, type Cause } from "./tr
 
 export interface Attempt {
   n: number;
+  token: string | null;
+  session: string | null;
+  source: string | null;
+  heartbeat: string | null;
   cause: Cause;
   pane: string | null;
   engine: string | null;
@@ -15,6 +19,7 @@ export interface Attempt {
 }
 
 export interface ChunkState {
+  landed: boolean;
   stage: string;
   time: string | null;
   data: Record<string, unknown>;
@@ -42,9 +47,9 @@ export interface RunState {
 const str = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 const SIDE = new Set(["blocked", "error"]);
 
-const newChunk = (): ChunkState => ({ stage: "?", time: null, data: {}, step: null, interrupted: null, attempts: [], evidence: null });
+const newChunk = (): ChunkState => ({ landed: false, stage: "?", time: null, data: {}, step: null, interrupted: null, attempts: [], evidence: null });
 
-const applyChunkEvent = (chunk: ChunkState, stage: string, data: FleetData, when: string | null): void => {
+const applyChunkEvent = (chunk: ChunkState, stage: string, data: FleetData, when: string | null, source: string): void => {
   const prev = chunk.stage === "?" ? null : chunk.stage;
   const effectiveFrom = prev && SIDE.has(prev) ? chunk.interrupted : prev;
   const prevData = { ...chunk.data };
@@ -58,11 +63,21 @@ const applyChunkEvent = (chunk: ChunkState, stage: string, data: FleetData, when
 
   // attempts
   const open = chunk.attempts.at(-1);
-  const isOpen = open !== undefined && open.ended === null;
-  if (stage === "building" && !isOpen) {
+  let isOpen = open !== undefined && open.ended === null;
+  if (open && isOpen && str(data.attempt) && open.token !== str(data.attempt) && (stage === "building" || stage === "spawned")) {
+    open.ended = when;
+    open.terminal = "superseded";
+    isOpen = false;
+  }
+  if (open && (!str(data.attempt) || open.token === str(data.attempt))) open.heartbeat = when;
+  if ((stage === "building" || (stage === "spawned" && str(data.attempt))) && !isOpen) {
     const cause: Cause = effectiveFrom && RETURNS_TO_BUILDING.has(effectiveFrom) ? causeFor(effectiveFrom, prevData, data) : causeFor(null, prevData, data);
     chunk.attempts.push({
       n: chunk.attempts.length + 1,
+      token: str(data.attempt),
+      session: str(data.session),
+      source,
+      heartbeat: when,
       cause,
       pane: str(data.pane) ?? str(chunk.data.pane),
       engine: str(data.engine) ?? str(chunk.data.engine),
@@ -90,6 +105,8 @@ const applyChunkEvent = (chunk: ChunkState, stage: string, data: FleetData, when
   if (str(data.step)) chunk.step = str(data.step);
   else if (stage !== prev) chunk.step = null;
 
+  if (stage === "building") chunk.landed = false;
+  if (stage === "merged") chunk.landed = true;
   chunk.stage = stage;
   chunk.time = when;
   Object.assign(chunk.data, data);
@@ -101,7 +118,10 @@ export const fold = (events: ReadonlyArray<FleetEvent>): RunState => {
     policies: new Map(), cursor: null, chunks: new Map(), attn: new Map(), resources: new Map(),
     last: null, teardown: null, landed: null,
   };
+  const seen = new Set<string>();
   for (const event of events) {
+    if (seen.has(event.id)) continue;
+    seen.add(event.id);
     const { type, subject, data } = event;
     const when = event.time || null;
     state.last = when ?? state.last;
@@ -129,7 +149,7 @@ export const fold = (events: ReadonlyArray<FleetEvent>): RunState => {
       state.attn.delete(subject);
     } else if (type.startsWith("fleet.chunk.")) {
       const chunk = state.chunks.get(subject) ?? newChunk();
-      applyChunkEvent(chunk, type.slice("fleet.chunk.".length), data, when);
+      applyChunkEvent(chunk, type.slice("fleet.chunk.".length), data, when, event.source);
       state.chunks.set(subject, chunk);
     }
   }
