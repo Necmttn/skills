@@ -1,0 +1,23 @@
+# id	url or local video path	second	focus
+# Rows 20 to 22 are Notion pages: yt-dlp cannot read them. Download the video from the page and put its local path in column 2.
+# Links 17 to 19 are X articles (text), read directly; they are listed in SOURCES.md only.
+01	https://www.youtube.com/watch?v=pdLEHfkwgV8	43	compressing an action: skip repeated steps and keep the same object in view as you switch angles
+02	https://www.youtube.com/watch?v=dhpazqW_OaU	529	cutting on the beat: cut in early so the action hits the beat
+03	https://www.youtube.com/watch?v=D6N_0QChktI	137	how to land a joke: set a steady pace, then let someone break it for the punchline
+04	https://www.youtube.com/watch?v=o1kDjW1xXSQ	520	when to leave a pause: cut the pause, then put it back if the line changes meaning
+05	https://www.youtube.com/watch?v=v12aSIZIXUs	2001	setting up the next feature: let the first feature create a need for the next. play a song too loud, then turn it down by voice
+05b	https://www.youtube.com/watch?v=v12aSIZIXUs	2175	setting up the next feature: let the first feature create a need for the next. play a song too loud, then turn it down by voice
+06	https://www.youtube.com/watch?v=FZS0olGLPIw	65	when to move the camera: play a sound cue to trigger a look before the camera pans
+07	https://www.youtube.com/watch?v=CWb6ldBOhNE	184	match cuts: line up the main shape in the same spot across fast cuts
+08	https://www.youtube.com/watch?v=rLU8DswsFwc	172	pacing speed ramps: match movement speed across the cut, then slow down for the title
+09	https://www.youtube.com/watch?v=XWalJh17XPQ	248	flash transitions: let the face show faintly through the flash so the light feels real
+10	https://www.youtube.com/watch?v=tsGB-DIwZbo	316	lining up before and after: match the car's outline before and after the repair so it looks like the same car
+11	https://www.youtube.com/watch?v=RNwucCAbc-Q	186	using color for focus: mute nearby colors so one stands out
+12	https://www.youtube.com/watch?v=JOm_EqBoW0M	584	the solo effects test: mute voice and music, then cut any effects that fight the action
+13	https://www.youtube.com/watch?v=MrDjaN-Fos0	286	when to drop the music: drop the music where real sounds can carry the beat
+14	https://www.youtube.com/watch?v=c0YINYT4Ozw	777	linking uneven cuts: run a steady pulse under uneven cuts
+15	https://www.youtube.com/watch?v=x7DITSVQChM	416	adding reverb cleanly: put reverb only on the end of a sound so the first hit stays sharp
+16	https://www.youtube.com/watch?v=1SzotB2c7m8	646	sound bridges: run one unbroken sound over three angles of the same move
+20	https://quickest-seed-e77.notion.site/GTE-video-breakdown-2a801074825d80aba27dda3393469379	364	cutting on a gesture: cut from one location to another right through the same gesture
+21	https://quickest-seed-e77.notion.site/GTA-video-breakdown-23801074825d80b6b155f1571f27f653	327	separating footage from graphics: keep screen graphics on their own layer so you can swap prices or text without reshooting
+22	https://quickest-seed-e77.notion.site/Whop-2b-video-breakdown-2af01074825d80469a8ee66daa1113f6	617	when to hold a shot: start a counter right before the milestone, then hold the final figure steady
