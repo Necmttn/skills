@@ -1,6 +1,6 @@
 ---
 name: edit-flow
-description: Editing taste for video - how a human editor carries motion and sound across cuts so a film flows instead of being a row of good shots. Gives a work order (audio spine, assembly, flow pass, sound pass, stranger test), a cut ledger that names what pulls the viewer into every next shot, 22 studied editing rules with skip conditions and checkable symptoms, and scripts to study new tutorial links by watching them with sound. Use when planning, building or reviewing any video edit (launch film, product demo, ad, UGC cut, Remotion, HyperFrames or raea composition), when a draft "has no flow", feels stop-start, or every shot looks good but the whole does not, before a sound design pass, or when the user gives tutorial links to learn editing from.
+description: Editing taste for video - how a human editor carries motion and sound across cuts so a film flows instead of being a row of good shots. Gives a work order (audio spine, assembly, flow pass, sound pass, stranger test), a cut ledger that names what pulls the viewer into every next shot, 23 studied editing rules with skip conditions and checkable symptoms, and scripts to study new tutorial links by watching them with sound. Use when planning, building or reviewing any video edit (launch film, product demo, ad, UGC cut, Remotion, HyperFrames or raea composition), when a draft "has no flow", feels stop-start, or every shot looks good but the whole does not, before a sound design pass, or when the user gives tutorial links to learn editing from.
 ---
 
 # Edit Flow
@@ -31,6 +31,7 @@ Each row of `ledger.md` needs one **pull** - the thing that takes the eye and ea
 | Pull | What it means | Rule |
 |---|---|---|
 | matched motion | same direction and same speed on both sides | 8, 20 |
+| eye trace | the next detail appears where the viewer was looking, even if its shape changes | 7b |
 | matched position | main shape at the same spot and size | 1, 7, 10, 22 |
 | sound leads | a cue, a whoosh or the next voice starts before the cut | 6 |
 | sound continues | one sound runs unbroken across the cut | 13, 16 |
@@ -48,12 +49,12 @@ Check these first; in code-made films they are nearly always present.
 1. **Every shot eases in and eases out.** Ease-out meets ease-in at each cut, so the film brakes and restarts at every cut. Keep speed through the cut: exit fast, enter fast, slow down in the middle of the shot, and decelerate fully only for text or a hold (rule 8).
 2. **Cuts sit on the beat, actions land late.** Cut 3 to 10 frames before the beat so the action's peak hits the beat (rule 2).
 3. **Each shot has its own sound.** Effects start and stop inside shot boundaries. Run one sound envelope across the group, and let whooshes start about 0.5 s before the cut (rules 16, 6).
-4. **The eye has to hunt.** The subject jumps to a new spot on each fast cut. Under 10 frames a shot, lock the main shape to one point and size (rule 7).
+4. **The eye has to hunt.** Pause on the last frame. Check where the viewer looks first after the cut (rule 7b). Under 10 frames a shot, lock the main shape to one point and size (rule 7).
 5. **Music from wall to wall, no silence.** Nothing can land because nothing stops. Drop the music where a real sound can carry the beat, and put a hold or silence after the loudest moment (rules 13, 3, 22).
 
 ## Rules
 
-The 22 studied choices are in [RULES.md](RULES.md): the rule, why it works, when to skip it, and a symptom to check for. Read the group that matches the pass you are in:
+The 23 studied choices are in [RULES.md](RULES.md): the rule, why it works, when to skip it, and a symptom to check for. Read the group that matches the pass you are in:
 
 - pacing and story (1 to 5) - assembly
 - motion and visual focus (6 to 11) - flow pass

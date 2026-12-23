@@ -1,6 +1,6 @@
 # Edit Flow rules
 
-22 choices studied from human editors (sources and limits in [SOURCES.md](SOURCES.md)). Each has: the rule, why, when to skip, and a symptom to check in a draft. Numbers are from the tutorials or measured to about half a second; treat them as starting values.
+23 choices studied from human editors (sources and limits in [SOURCES.md](SOURCES.md)). Each has: the rule, why, when to skip, and a symptom to check in a draft. Numbers are from the tutorials or measured to about half a second; treat them as starting values.
 
 For a code-made film (Remotion, HyperFrames, raea), "cut" also means a scene change inside one composition, and "shot" means a scene.
 
@@ -50,6 +50,11 @@ More from the same sources:
 - Why: the eye cannot jump to a new point six times a second. With no eye travel, many pictures read as one object changing.
 - Skip: shots over 1 to 2 s (dead-centre feels stiff); story cuts that must stay unseen.
 - Symptom: between two short shots the subject's centre moves more than 5 to 10 percent of frame width.
+
+**7b. Follow the viewer’s eye across a cut.** Pause on the outgoing frame with captions visible. Mark what draws attention last, such as a moving hand, a word or a face. Place the next important detail in that area. In [the reel](study/notes/07b.md), a boot gives way to a face on the right. The shape and size can change.
+- Why: the viewer can see the first action immediately, even when the subject changes.
+- Skip: use a large shift for a surprise or a change of direction. Lead the eye with a gesture or allow time to find the new subject before the key action.
+- Symptom: the viewer misses the first tap or word while looking elsewhere. Compare two crops at normal speed with identical timing. Place the detail near the old focus in one and in the opposite corner in the other. Keep the cut that makes the action clear on first viewing.
 
 **8. Keep speed through the cut; slow down inside the shot.** Exit a shot fast, enter the next one at the same speed and direction, and put the slow part in the middle of the shot. Decelerate fully only into a title, a value or a hold.
 - Why: the cut hides inside matched momentum, and the slow middle gives time to read the subject.
