@@ -1,6 +1,6 @@
 ---
 name: edit-flow
-description: Editing taste for video - how a human editor carries motion and sound across cuts so a film flows instead of being a row of good shots. Gives a work order (audio spine, assembly, flow pass, sound pass, stranger test), a cut ledger that names what pulls the viewer into every next shot, 22 studied editing rules with skip conditions and checkable symptoms, and scripts to study new tutorial links by watching them with sound. Use when planning, building or reviewing any video edit (launch film, product demo, ad, UGC cut, Remotion, HyperFrames or raea composition), when a draft "has no flow", feels stop-start, or every shot looks good but the whole does not, before a sound design pass, or when the user gives tutorial links to learn editing from.
+description: Editing taste for video - how a human editor carries motion and sound across cuts so a film flows instead of being a row of good shots. Gives a work order (audio spine, assembly, flow pass, sound pass, stranger test), a cut ledger that names what pulls the viewer into every next shot, 23 studied editing rules with skip conditions and checkable symptoms, and scripts to study new tutorial links by watching them with sound. Use when planning, building or reviewing any video edit (launch film, product demo, ad, UGC cut, Remotion, HyperFrames or raea composition), when a draft "has no flow", feels stop-start, or every shot looks good but the whole does not, before a sound design pass, or when the user gives tutorial links to learn editing from.
 ---
 
 # Edit Flow
@@ -54,7 +54,7 @@ Check these first; in code-made films they are nearly always present.
 
 ## Rules
 
-The 22 studied choices are in [RULES.md](RULES.md): the rule, why it works, when to skip it, and a symptom to check for. Read the group that matches the pass you are in:
+The 23 studied choices are in [RULES.md](RULES.md): the rule, why it works, when to skip it, and a symptom to check for. Read the group that matches the pass you are in:
 
 - pacing and story (1 to 5) - assembly
 - motion and visual focus (6 to 11) - flow pass

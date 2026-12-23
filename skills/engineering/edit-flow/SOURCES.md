@@ -54,4 +54,4 @@ Additional source 07b comes from the owner. I checked the caption and sampled fr
 | 21 | graphics on their own layer | Beech, Whop GTA-inspired spot breakdown https://quickest-seed-e77.notion.site/GTA-video-breakdown-23801074825d80b6b155f1571f27f653 | 5:27 |
 | 22 | hold the final figure | Beech, Whop $2B milestone breakdown https://quickest-seed-e77.notion.site/Whop-2b-video-breakdown-2af01074825d80469a8ee66daa1113f6 | 10:17 |
 
-The raw study notes are in [study/notes/](study/notes/), one file for each watched link (`05b` is the second window of link 05). The link list in the script's input format is [study/links.tsv](study/links.tsv). The articles 17 to 19 are linked, not copied.
+The raw study notes are in [study/notes/](study/notes/), one file for each watched link (`05b` is the second window of link 05, and `07b` is a separate reel). The link list in the script's input format is [study/links.tsv](study/links.tsv). The articles 17 to 19 are linked, not copied.

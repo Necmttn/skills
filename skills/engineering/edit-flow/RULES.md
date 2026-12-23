@@ -1,6 +1,6 @@
 # Edit Flow rules
 
-22 choices studied from human editors (sources and limits in [SOURCES.md](SOURCES.md)). Each has: the rule, why, when to skip, and a symptom to check in a draft. Numbers are from the tutorials or measured to about half a second; treat them as starting values.
+23 choices studied from human editors (sources and limits in [SOURCES.md](SOURCES.md)). Each has: the rule, why, when to skip, and a symptom to check in a draft. Numbers are from the tutorials or measured to about half a second; treat them as starting values.
 
 For a code-made film (Remotion, HyperFrames, raea), "cut" also means a scene change inside one composition, and "shot" means a scene.
 
