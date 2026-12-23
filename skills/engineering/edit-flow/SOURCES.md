@@ -1,6 +1,6 @@
 # Sources
 
-The 22 links come from a thread by @beegnyc (2026-12-20): https://x.com/beegnyc/status/2134363157141582132. The thread's prompt, kept as the study brief:
+The original 22 links come from a thread by @beegnyc (2026-12-20): https://x.com/beegnyc/status/2134363157141582132. The thread's prompt, kept as the study brief:
 
 > go through these links. watch with sound on. flag any link you can't open and keep going.
 > for each link, study the editor's choice. what breaks if you remove it? note why it works, when to skip it, and how you would spot the same problem in a different edit.
@@ -12,6 +12,8 @@ The 22 links come from a thread by @beegnyc (2026-12-20): https://x.com/beegnyc/
 - Links 01 to 16 (YouTube) and 20 to 22 (Notion video breakdowns): a 3 minute window around the linked second was cut and watched with its sound by Gemini Carbon (`agy`, video and audio read natively), together with the full transcript (YouTube captions, or whisper.cpp large-v3-turbo). One note for each link.
 - Links 17 to 19 (X articles): the full article text was read. Their embedded pictures were not studied.
 - All 22 links opened. Nothing was skipped.
+
+Additional source 07b comes from the owner. I checked the caption and sampled frames, without audio review.
 
 ## Limits
 
@@ -35,6 +37,7 @@ The 22 links come from a thread by @beegnyc (2026-12-20): https://x.com/beegnyc/
 | 05 | set up the next feature | Y Combinator, "This Is How You Should Actually Make Launch Videos" https://www.youtube.com/watch?v=v12aSIZIXUs&t=2001s | 33:21 |
 | 06 | when to move the camera | Herman Huang, "Why Your Video Transitions SUCK (And How to FIX IT)" https://www.youtube.com/watch?v=FZS0olGLPIw&t=65s | 1:05 |
 | 07 | match cuts | Karl Shakur, "The PERFECT Match Cut Transition (Tutorial)" https://www.youtube.com/watch?v=CWb6ldBOhNE&t=184s | 3:04 |
+| 07b | eye trace | AL, The Creator https://www.instagram.com/reel/DhQpkn_IvD4/ | 0:06–0:15 |
 | 08 | speed through the cut | HOBO Ae, "Furys flow style edit tutorial, after effects" https://www.youtube.com/watch?v=rLU8DswsFwc&t=172s | 2:52 |
 | 09 | flash transitions | aaronWORLDD, "My Favourite Transition is Stupidly Simple" https://www.youtube.com/watch?v=XWalJh17XPQ&t=248s | 4:08 |
 | 10 | before and after | Creative Mind new journey, "Create Insane Motion Graphics With Claude" https://www.youtube.com/watch?v=tsGB-DIwZbo&t=316s | 5:16 |
